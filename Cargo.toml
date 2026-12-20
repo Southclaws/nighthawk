@@ -1,0 +1,21 @@
+[package]
+name = "nighthawk"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+font8x8 = "0.3"
+glam = "0.30"
+image = { version = "0.25", default-features = false, features = ["png"] }
+mixbox = "2.0.0"
+rand = "0.9"
+rand_chacha = "0.9"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"

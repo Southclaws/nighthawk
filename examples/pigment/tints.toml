@@ -1,0 +1,39 @@
+[canvas]
+width = 1200
+height = 460
+ground = "#FFFFFF"
+grain = 0.16
+
+[medium]
+wetness = 1
+thickness = 0.75
+viscosity = 0.46
+pickup = 0.38
+drying_distance = 398
+coagulation = 0.38
+
+[palette]
+teal = "#003348"
+indigo = "#19005A"
+violet = "#530045"
+white = "#FFFFFF"
+
+[brushes.mop]
+width = 211
+bristles = 2360
+spread = 0.15
+stiffness = 0.42
+capacity = 0.91
+clumping = 0.38
+wobble = 0.39
+softness = 1
+
+[brushes.flat]
+width = 198
+bristles = 1070
+spread = 0.14
+stiffness = 0.6
+capacity = 0.39
+clumping = 0.44
+wobble = 0.08
+softness = 0.14

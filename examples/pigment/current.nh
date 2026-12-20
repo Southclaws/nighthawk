@@ -1,0 +1,39 @@
+seed 212
+# Pale outer sweeps, then dense pools of each primary.
+brush mop
+load blue 0.52
+mix white 0.45
+stroke 356 81 0.2 -> 149 158 0.64 -> 138 285 0.71 -> 260 338 0.62 -> 534 255 0.38
+load blue 0.99
+stroke 438 181 0.52 -> 257 194 0.92 -> 222 278 0.86 -> 347 306 0.73 -> 512 243 0.36
+load carmine 0.48
+mix white 0.3
+stroke 717 269 0.41 -> 963 341 0.65 -> 1077 254 0.77 -> 1009 132 0.69 -> 803 130 0.31
+load carmine 0.96
+stroke 761 156 0.41 -> 956 166 0.87 -> 1010 222 0.88 -> 919 263 0.79 -> 681 242 0.64
+load lemon 0.78
+stroke 649 190 0.91 10 -> 478 247 0.98 -> 268 232 0.34 -21
+load lemon 0.81
+stroke 577 222 0.91 -> 708 183 0.86 -> 798 218 0.69 -> 962 251 0.33
+
+# Move wet pigment with clean tips, first inwards, then out.
+smudge
+stroke 218 313 0.5 -> 367 273 0.88 -> 501 266 0.84 -> 578 181 0.55
+smudge
+stroke 956 157 0.51 -> 810 208 0.88 -> 762 221 0.86 -> 679 265 0.92
+brush filbert
+smudge
+stroke 559 171 0.43 -> 435 226 0.94 -> 324 216 0.68 -> 221 265 0.45
+smudge
+stroke 601 220 0.74 -> 766 177 0.87 -> 911 245 0.63 -> 1048 222 0.31
+
+# Return a few sharper yellow trails across the mixtures.
+load lemon 0.64
+stroke 499 269 0.48 -> 659 230 0.91 -> 815 239 0.49 -> 940 279 0.1
+load lemon 0.57
+stroke 631 153 0.81 -> 506 230 0.84 -> 418 210 0.39 -> 309 206 0.1
+brush split
+load lemon 0.73
+stroke 586 226 0.41 -9 -> 754 172 0.31 -> 824 187 0.18 -> 906 231 0.09 -> 963 231 0.025
+load lemon 0.74
+stroke 587 209 0.36 -> 412 188 0.16 -> 327 173 0.08

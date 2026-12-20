@@ -1,0 +1,45 @@
+# Unbleached linen. Uneven dye under the warp and weft.
+seed 29
+brush ground
+repeat 12 offset 85 0 scatter 6 352 {
+  load hessian 1
+  stroke 58 -131 1 -> 46 1050 1
+  load flax 1
+  stroke 34 1175 1 -> 51 -120 1
+}
+dry 1
+brush flat
+repeat 82 scatter 510 512 jitter 14 {
+  load ivory 0.61
+  mix flax 0.48
+  stroke 521 112 0 -> 515 378 0.7 -> 503 844 0
+}
+brush thread
+repeat 256 offset 4 0 scatter 0 512 jitter 1 {
+  load hessian 0.92
+  mix umber 0.24
+  stroke 0 0 -> 1 560 -> 0 1030
+  load ivory 0.9
+  stroke 2 1026 -> 3 560 -> 2 -5
+}
+dry 0.93
+repeat 256 offset 0 4 scatter 512 0 jitter 1 {
+  load hessian 0.78
+  stroke 0 0 -> 577 -1 -> 1034 0
+  load ivory 0.71
+  stroke 1033 2 -> 464 3 -> -6 2
+}
+# Slubs and little knots
+brush fine
+repeat 270 scatter 512 512 jitter 3 {
+  load hessian 0.43
+  stroke 498 471 0 -> 501 512 0.59 -> 500 564 0
+  load ivory 0.53
+  stroke 506 480 0 -> 504 515 0.46 -> 503 550 0
+}
+brush thread
+repeat 470 scatter 512 512 jitter 5 {
+  load umber 0.41
+  mix hessian 0.42
+  stroke 512 511 0.14 -> 514 515 0.66 -> 516 519 0
+}

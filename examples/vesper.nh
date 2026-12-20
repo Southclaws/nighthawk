@@ -1,0 +1,291 @@
+# Vesper · light on the far bank
+seed 147
+
+# Sky
+brush block
+repeat 2 offset 0 30 {
+  load dusk 1
+  stroke -60 15 1 -> 550 39 1 -> 1090 12 1
+  load mist 1
+  stroke 1100 95 1 -> 520 147 1 -> -50 109 1
+  load rose 1
+  stroke -60 218 1 -> 600 246 1 -> 1100 206 1
+  load gold 1
+  mix rose 0.48
+  stroke 1080 335 1 -> 410 374 1 -> -70 350 1
+}
+brush rake
+repeat 17 scatter 450 93 jitter 11 {
+  load rose 0.57
+  stroke 255 151 0 -> 470 124 0.62 -> 767 141 0
+}
+repeat 18 scatter 280 76 jitter 11 {
+  load gold 0.64
+  stroke 193 330 0 -> 498 305 0.52 -> 839 311 0
+}
+dry 1
+
+# The last sun
+brush block
+repeat 3 offset 3 0 {
+  load light 1
+  stroke 641 236 0 -> 641 246 0.41 -> 641 273 0.76 -> 641 316 0.88 -> 641 351 0.79 -> 641 380 0.5 -> 641 397 0
+}
+dry 1
+brush filbert
+repeat 4 scatter 58 12 jitter 3 {
+  load light 0.78
+  stroke 446 352 0 -> 578 350 0.4 -> 766 349 0
+}
+# Far ridges
+brush block
+repeat 2 offset 0 38 {
+  load mist 1
+  mix rose 0.36
+  stroke -90 431 1 -> 229 371 1 -> 377 396 1 -> 554 470 0.9 -> 800 425 1 -> 903 364 1 -> 1110 387 1
+}
+dry 1
+repeat 2 offset 0 34 {
+  load dusk 1
+  mix mist 0.42
+  stroke -90 436 1 -> 258 435 0.86 -> 477 516 0.83 -> 606 533 0.7 -> 792 487 0.93 -> 1105 426 1
+}
+dry 1
+brush flat
+repeat 2 offset 0 31 {
+  load fir 1
+  mix dusk 0.45
+  stroke -60 431 1 -> 174 437 1 -> 349 492 1 -> 490 532 0.71 -> 717 560 0.25 -> 945 456 1 -> 1110 429 1
+}
+load fir 1
+mix dusk 0.38
+stroke -40 484 1 -> 204 488 0.95 -> 385 515 0.8 -> 475 548 0.1
+load fir 1
+mix dusk 0.38
+stroke 775 546 0.1 -> 903 511 0.83 -> 1080 488 1
+brush filbert
+repeat 102 scatter 237 20 jitter 7 {
+  load fir 0.85
+  mix dusk 0.38
+  stroke 173 503 0.95 -> 170 428 0
+}
+repeat 65 scatter 107 27 jitter 9 {
+  load fir 0.85
+  mix dusk 0.36
+  stroke 947 523 1 -> 943 439 0
+}
+repeat 45 scatter 105 17 jitter 12 {
+  load fir 0.9
+  mix dusk 0.45
+  stroke 339 530 0.84 -> 337 476 0
+  stroke 884 532 0.94 -> 891 485 0
+}
+load fir 1
+mix dusk 0.35
+stroke -8 523 1 -> 344 515 1 -> 460 541 0
+brush liner
+repeat 55 scatter 132 19 jitter 9 {
+  load jade 0.39
+  stroke 878 527 0 -> 889 497 0.8 -> 897 462 0
+  stroke 325 517 0 -> 337 485 0.88 -> 332 453 0
+}
+dry 1
+
+# Lake
+brush block
+repeat 5 offset 0 101 {
+  load fir 1
+  mix jade 0.56
+  stroke -50 642 0.93 -> 514 638 0.88 -> 1100 640 1
+}
+brush flat
+repeat 9 offset 0 48 jitter 5 {
+  load jade 0.95
+  mix mist 0.34
+  stroke 188 589 0 -> 630 589 1 -> 1110 593 0.51
+}
+dry 1
+brush rake
+repeat 55 scatter 320 168 jitter 7 {
+  load sage 0.54
+  mix mist 0.43
+  stroke 281 738 0 -> 524 738 0.35 -> 745 732 0
+}
+brush filbert
+repeat 21 offset 0 19 scatter 40 7 jitter 6 {
+  load rose 0.72
+  mix gold 0.3
+  stroke 476 564 0 -> 644 564 0.85 -> 817 561 0
+}
+dry 0.78
+repeat 52 scatter 51 158 jitter 5 {
+  load gold 0.82
+  stroke 577 722 0 -> 645 720 0.68 -> 714 719 0
+}
+brush liner
+repeat 120 scatter 78 180 jitter 5 {
+  load light 0.9
+  stroke 598 749 0 -> 631 749 0.95 -> 689 749 0.2
+}
+repeat 64 scatter 550 211 jitter 3 {
+  load fir 0.83
+  stroke 384 811 0 -> 462 811 0.89 -> 590 807 0
+}
+dry 1
+# Nearest banks
+brush block
+repeat 3 offset 0 64 {
+  load ink 1
+  stroke -70 717 1 -> 196 767 0.97 -> 350 843 0.96 -> 531 1050 0.91 -> 742 1001 1 -> 940 874 1 -> 1110 844 1
+}
+brush flat
+repeat 14 scatter 180 49 jitter 19 {
+  load fir 0.94
+  stroke 724 985 0 -> 837 930 0.95 -> 970 894 1
+}
+repeat 17 scatter 155 72 jitter 21 {
+  load fir 0.88
+  stroke -76 734 1 -> 236 846 1 -> 373 971 0
+}
+dry 1
+
+# Leaning oak
+brush block
+load ink 1
+stroke 8 971 1 -> 157 715 0.77 -> 210 535 0.58 -> 185 337 0.38 -> 55 93 0
+brush flat
+load ink 1
+stroke 196 580 1 -> 268 419 0.93 -> 394 336 0.53 -> 468 166 0
+stroke 246 445 0.64 -> 286 339 0.65 -> 258 217 0
+stroke 197 526 0.85 -> 145 424 0.7 -> -74 309 1
+load umber 1
+stroke 75 881 0 -> 177 640 0.98 -> 223 489 0.5 -> 183 312 0
+brush filbert
+load ink 1
+stroke 313 374 0.97 -> 376 366 0.78 -> 444 339 0.73 -> 503 272 0
+stroke 425 290 0.88 -> 413 237 0.68 -> 371 159 0
+stroke 198 425 0.9 -> 234 344 0.62 -> 224 251 0
+stroke 213 521 0.72 -> 345 406 0.6 -> 430 396 0
+stroke 136 433 0.93 -> 94 338 0.72 -> 106 221 0
+dry 1
+brush rake
+load bark 0.86
+stroke 122 866 0 -> 206 713 0.64 -> 252 534 0.34 -> 248 445 0
+stroke 255 460 0 -> 288 427 0.4 -> 388 347 0
+brush liner
+load gold 0.81
+stroke 184 785 0 -> 224 680 0.74 -> 257 528 0.5 -> 299 440 0
+stroke 339 388 0 -> 410 364 0.63 -> 458 329 0
+dry 1
+# Shadow canopy
+brush block
+repeat 3 offset 0 72 jitter 18 {
+  load umber 1
+  stroke -94 22 1 -> 227 44 0.96 -> 412 36 0.9 -> 516 73 0
+}
+brush flat
+repeat 95 scatter 202 72 jitter 25 {
+  load umber 0.86
+  stroke -45 228 0.25 -> 102 208 1 -> 267 167 0
+}
+repeat 55 scatter 114 37 jitter 15 {
+  load cedar 0.98
+  stroke 287 261 0 -> 359 229 0.91 -> 433 213 0
+}
+dry 1
+# Autumn leaves
+brush filbert
+repeat 135 scatter 266 92 jitter 22 {
+  load ember 1
+  stroke 31 132 0.15 -> 92 132 0.95 -> 166 113 0.1
+  load bark 1
+  stroke 198 106 0 -> 268 126 0.85 -> 302 112 0
+}
+repeat 85 scatter 130 57 jitter 15 {
+  load ember 0.93
+  stroke 309 235 0 -> 364 230 1 -> 418 198 0
+  load ochre 0.86
+  stroke 351 193 0 -> 396 201 0.89 -> 437 165 0
+}
+dry 0.86
+repeat 216 scatter 227 87 jitter 18 {
+  load ochre 1
+  stroke 102 67 0.18 -> 142 81 0.9 -> 178 58 0
+  load gold 0.92
+  stroke 200 79 0 -> 232 70 0.68 -> 258 44 0.12
+}
+repeat 90 scatter 112 35 jitter 16 {
+  load gold 1
+  stroke 344 203 0 -> 378 198 0.86 -> 394 177 0
+}
+repeat 39 scatter 70 31 jitter 11 {
+  load ochre 0.96
+  stroke 433 105 0 -> 474 108 0.86 -> 520 77 0
+  load gold 0.83
+  stroke 411 93 0.07 -> 478 90 0.72 -> 486 61 0
+}
+brush liner
+repeat 182 scatter 270 115 jitter 11 {
+  load light 1
+  stroke 228 101 0.13 -> 245 96 0.98 -> 261 94 0
+}
+repeat 47 scatter 244 134 jitter 8 {
+  load gold 1
+  stroke 228 242 0 -> 246 234 1 -> 256 224 0
+}
+repeat 152 scatter 240 79 jitter 10 {
+  load ember 0.92
+  stroke 214 205 0 -> 227 197 1 -> 235 194 0
+}
+repeat 105 scatter 258 53 jitter 8 {
+  load cedar 0.93
+  stroke 213 258 0 -> 229 252 1 -> 242 251 0
+}
+dry 1
+
+# Reeds and fallen leaves
+brush filbert
+repeat 84 scatter 201 54 jitter 17 {
+  load ink 0.98
+  stroke 201 924 1 -> 236 818 0
+  load jade 0.89
+  stroke 229 954 0.9 -> 277 862 0
+}
+repeat 78 scatter 183 43 jitter 13 {
+  load ink 0.99
+  stroke 942 949 0.97 -> 896 837 0
+  load jade 0.87
+  stroke 971 979 0.87 -> 918 914 0
+}
+brush flat
+repeat 32 scatter 207 51 jitter 13 {
+  load ink 0.98
+  stroke 392 1055 0.6 -> 237 1014 0.93 -> 155 958 0
+  stroke 726 1070 0.3 -> 861 993 0.8 -> 1024 954 0
+}
+brush liner
+repeat 79 scatter 212 62 jitter 13 {
+  load sage 0.76
+  stroke 227 962 0.93 -> 235 914 0.61 -> 267 878 0
+  stroke 922 984 1 -> 913 942 0.6 -> 881 881 0
+}
+repeat 98 scatter 230 101 jitter 9 {
+  load ochre 1
+  stroke 168 870 0 -> 177 859 1 -> 190 859 0
+  load gold 0.94
+  stroke 178 861 0.22 -> 187 854 0.73
+}
+brush filbert
+repeat 74 scatter 205 43 jitter 14 {
+  load ink 1
+  stroke 164 1061 1 -> 242 960 0
+  stroke 973 1075 1 -> 919 942 0
+  load fir 0.9
+  stroke 186 1067 1 -> 202 941 0
+  stroke 920 1076 1 -> 852 953 0
+}
+brush liner
+# Two birds in the gap
+load ink 1
+stroke 741 229 0 -> 756 231 0.54 -> 768 242 0.78 -> 776 228 0.56 -> 786 223 0
+stroke 812 202 0 -> 822 207 0.4 -> 828 214 0.75 -> 836 207 0.57 -> 847 205 0

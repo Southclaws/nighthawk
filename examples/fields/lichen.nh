@@ -1,0 +1,38 @@
+# Scuffed olive and old yellow. Drag thick pigments through patches of wet ground.
+seed 617
+brush wash
+repeat 7 offset 150 0 scatter 8 510 jitter 57 {
+  load moss 1
+  mix pine 0.33
+  stroke 19 -140 1 -> 62 470 1 -> 94 1150 0.76
+}
+brush broad
+repeat 14 scatter 512 512 jitter 90 {
+  load olive 0.95
+  stroke 245 383 0.83 38 -> 449 503 0.97 18 -> 796 694 0.8 -16
+}
+dry 0.56
+load lichen 0.91
+stroke 867 683 0.86 -33 -> 513 614 1 54 -> 228 504 0.65 9
+load ochre 0.86
+mix olive 0.36
+stroke 810 577 0.96 -47 -> 688 263 0.84 22 -> 477 -85 0.61 -41
+load moss 1
+stroke 230 508 0.99 42 -> 552 364 0.8 55 -> 735 173 0.8 9
+load sulphur 0.91
+stroke -49 726 0.71 18 -> 210 823 1 6 -> 616 802 0.81 -31
+load olive 1
+stroke 372 967 1 47 -> 615 895 1 26 -> 990 738 0.68 -35
+load lichen 0.8
+stroke 349 -94 0.87 6 -> 146 135 1 19 -> 50 463 0.83 54
+dry 0.87
+brush scrape
+repeat 11 scatter 485 526 jitter 48 {
+  load sulphur 0.61
+  mix ochre 0.29
+  stroke 301 434 0.43 -49 -> 429 503 0.86 -35 -> 593 659 0.62 -14
+}
+load foam 0.62
+stroke 444 413 0.9 5 -> 244 212 0.76 18 -> 82 145 0.27 34
+rewet 1
+stroke 569 701 0.84 21 -> 735 700 0.81 6 -> 982 803 0.57 -12

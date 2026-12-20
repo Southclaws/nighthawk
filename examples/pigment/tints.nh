@@ -1,0 +1,15 @@
+# Compare with depletion.nh. These are the only three fades.
+seed 212
+brush flat
+load teal 0.84
+stroke 279 87 0.87 -> 274 127 0.91
+fade white 345
+stroke 278 98 0.85 -> 272 245 0.89 -> 278 401 0.81
+load indigo 0.85
+stroke 599 84 0.86 -> 596 136 0.92
+fade white 345
+stroke 596 99 0.87 -> 611 232 0.88 -> 600 405 0.85
+load violet 0.85
+stroke 915 89 0.87 -> 911 131 0.91
+fade white 339
+stroke 918 90 0.89 -> 910 214 0.92 -> 927 412 0.79

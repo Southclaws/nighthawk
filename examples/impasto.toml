@@ -1,0 +1,40 @@
+# Quick-setting, heavily bodied oils on a warm ground
+[canvas]
+width = 1000
+height = 640
+grain = 0.44
+ground = "#DED1B6"
+
+[medium]
+thickness = 0.95
+viscosity = 0.88
+wetness = 0.82
+pickup = 0.38
+drying_distance = 255
+coagulation = 0.83
+
+[palette]
+marine = "#16496B"
+viridian = "#0C8578"
+vermilion = "#D7401E"
+ochre = "#DD8E19"
+cream = "#FFF4C3"
+violet = "#4E334A"
+
+[brushes.hog]
+width = 96
+bristles = 352
+spread = 0.15
+stiffness = 0.54
+clumping = 0.75
+wobble = 0.29
+capacity = 0.98
+
+[brushes.ragged]
+width = 66
+bristles = 73
+spread = 0.28
+stiffness = 0.46
+clumping = 0.79
+wobble = 0.8
+capacity = 0.91

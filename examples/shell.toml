@@ -1,0 +1,52 @@
+# Blue-green lacquer and brass
+[canvas]
+width = 512
+height = 512
+wrap = true
+ground = "#071B32"
+grain = 0.54
+
+[medium]
+wetness = 0.46
+thickness = 0.91
+viscosity = 0.76
+pickup = 0.18
+drying_distance = 950
+coagulation = 0.68
+
+[palette]
+ink = "#041425"
+deep = "#07334A"
+teal = "#047780"
+jade = "#11ABA5"
+foam = "#8BFFDF"
+ivory = "#FFF8D9"
+copper = "#AB522A"
+brass = "#F9B248"
+
+[brushes.flat]
+clumping = 0.64
+wobble = 0.65
+width = 55
+bristles = 162
+spread = 0.1
+stiffness = 0.72
+capacity = 0.98
+
+[brushes.edge]
+clumping = 0.45
+wobble = 0.57
+width = 13
+bristles = 28
+spread = 0.18
+stiffness = 0.79
+capacity = 0.67
+
+[brushes.fine]
+clumping = 0.35
+wobble = 0.38
+width = 4
+bristles = 11
+spread = 0.13
+stiffness = 0.67
+capacity = 0.64

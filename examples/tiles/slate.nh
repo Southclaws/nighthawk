@@ -1,0 +1,96 @@
+# Split slate. Keep the joints staggered across the tile.
+seed 902
+brush ground
+repeat 10 offset 0 102 scatter 412 13 jitter 14 {
+  load ink 1
+  stroke -76 0 1 -> 1150 0 1
+}
+dry 1
+brush ground
+repeat 4 offset 0 256 {
+  repeat 2 offset 173 128 {
+    repeat 3 offset 341.33 0 jitter 6 {
+      load shale 1
+      stroke 6 65 0.55 -> 184 64 0.58 -> 342 64 0.53
+      load slate 0.96
+      stroke 16 49 0.31 -> 175 52 0.49 -> 327 51 0.43
+    }
+  }
+}
+dry 1
+brush flat
+repeat 121 scatter 508 508 jitter 18 {
+  load grey 0.52
+  mix slate 0.63
+  stroke 355 541 0 -> 489 511 0.53 -> 667 492 0
+}
+brush dry
+repeat 4 offset 0 256 {
+  repeat 2 offset 173 128 {
+    repeat 3 offset 341.33 0 jitter 7 {
+      load grey 0.91
+      stroke 11 43 0.5 -> 117 29 0.79 -> 316 24 0.14
+      load shale 0.96
+      stroke 326 82 0.74 -> 172 103 0.64 -> 20 88 0.12
+      load ink 0.83
+      stroke 335 56 0 -> 328 109 0.49 -> 302 116 0.42 -> 122 119 0
+    }
+  }
+}
+# Mortar and chips
+brush trim
+repeat 4 offset 0 256 {
+  repeat 2 offset 173 128 {
+    repeat 3 offset 341.33 0 jitter 3 {
+      load ink 1
+      stroke 0 0 0.83 -> 98 -1 0.34 -> 253 1 0.43 -> 342 0 0.77
+      stroke 0 -3 0.87 -> -1 71 0.45 -> 2 127 1
+      stroke -52 -2 0 -> -11 -9 0.67 -> 1 -24 0
+      load grey 0.58
+      stroke 8 72 0 -> 9 29 0.49 -> 29 12 0.52 -> 129 10 0.13 -> 242 6 0
+    }
+  }
+}
+brush fine
+repeat 4 offset 0 256 {
+  repeat 2 offset 173 128 {
+    repeat 3 offset 341.33 0 jitter 3 {
+      load chalk 0.46
+      stroke 9 65 0 -> 14 25 0.8 -> 29 12 1 -> 95 9 0
+      stroke 194 10 0 -> 244 8 0.8 -> 313 10 0
+      load ink 0.58
+      stroke 337 85 0.46 -> 298 99 0.51 -> 275 90 0.31 -> 238 95 0
+    }
+  }
+}
+# Moss growing along the joints
+dry 1
+brush dry
+repeat 8 offset 0 128 scatter 512 5 {
+  repeat 6 scatter 110 8 jitter 9 {
+    load moss 0.67
+    stroke 392 5 0 -> 438 1 0.75 -> 479 3 0
+    load lichen 0.51
+    stroke 412 -3 0 -> 436 -4 0.45 -> 472 -17 0
+  }
+}
+brush fine
+repeat 8 offset 0 128 scatter 512 10 {
+  repeat 15 scatter 48 9 jitter 7 {
+    load moss 0.85
+    stroke 522 -6 0 -> 512 6 1 -> 501 27 0
+    load lichen 0.75
+    stroke 515 -2 0.82 -> 506 11 0
+  }
+}
+brush dry
+repeat 177 scatter 512 512 jitter 22 {
+  load shale 0.57
+  stroke 420 545 0 -> 483 504 0.6 -> 595 492 0
+}
+brush thread
+repeat 345 scatter 512 512 jitter 10 {
+  load chalk 0.45
+  mix slate 0.36
+  stroke 504 514 0 -> 516 511 0.94 -> 531 504 0
+}

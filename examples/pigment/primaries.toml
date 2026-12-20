@@ -1,0 +1,37 @@
+[canvas]
+width = 1200
+height = 460
+ground = "#FFFFFF"
+grain = 0.29
+
+[medium]
+wetness = 1
+thickness = 0.75
+viscosity = 0.46
+pickup = 0.26
+drying_distance = 810
+coagulation = 0.26
+
+[palette]
+blue = "#002185"
+lemon = "#FFEA00"
+carmine = "#890033"
+white = "#FFFFFF"
+
+[brushes.mop]
+width = 230
+bristles = 1240
+spread = 0.15
+stiffness = 0.42
+capacity = 0.91
+clumping = 0.26
+wobble = 0.23
+
+[brushes.filbert]
+width = 155
+bristles = 440
+spread = 0.19
+stiffness = 0.49
+capacity = 0.77
+clumping = 0.46
+wobble = 0.24

@@ -1,0 +1,93 @@
+[canvas]
+width = 1024
+height = 1024
+wrap = true
+grain = 0.52
+ground = "#292330"
+
+[medium]
+thickness = 0.81
+viscosity = 0.69
+wetness = 0.68
+pickup = 0.22
+drying_distance = 770
+coagulation = 0.68
+
+[palette]
+ink = "#151828"
+plum = "#3C1C33"
+wine = "#731F32"
+red = "#AD3032"
+madder = "#DE4B2F"
+rust = "#843D27"
+copper = "#C4723C"
+brass = "#EAA746"
+gold = "#FBD26A"
+ivory = "#FFF1BC"
+flax = "#D9B584"
+hessian = "#B5885D"
+umber = "#684738"
+spruce = "#132C35"
+deep = "#16494D"
+patina = "#287B73"
+aqua = "#68B39A"
+lichen = "#A9B06B"
+moss = "#656E3D"
+shale = "#353347"
+slate = "#555369"
+grey = "#817C86"
+chalk = "#BFAF9F"
+
+[brushes.ground]
+width = 178
+bristles = 512
+spread = 0.12
+stiffness = 0.74
+clumping = 0.33
+wobble = 0.28
+capacity = 1.0
+
+[brushes.flat]
+width = 73
+bristles = 182
+spread = 0.15
+stiffness = 0.53
+clumping = 0.6
+wobble = 0.72
+capacity = 0.8
+
+[brushes.dry]
+width = 48
+bristles = 55
+spread = 0.31
+stiffness = 0.67
+clumping = 0.72
+wobble = 0.81
+capacity = 0.54
+
+[brushes.trim]
+width = 22
+bristles = 67
+spread = 0.09
+stiffness = 0.6
+clumping = 0.41
+wobble = 0.32
+capacity = 0.85
+
+[brushes.fine]
+width = 6
+bristles = 18
+spread = 0.1
+stiffness = 0.65
+clumping = 0.36
+wobble = 0.37
+capacity = 0.88
+
+[brushes.thread]
+width = 2
+bristles = 5
+spread = 0.12
+stiffness = 0.74
+clumping = 0.42
+wobble = 0.24
+capacity = 0.97

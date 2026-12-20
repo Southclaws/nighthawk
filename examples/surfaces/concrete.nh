@@ -1,0 +1,56 @@
+# Exposed aggregate. Pale warm cement with blue and terracotta inclusions.
+seed 655
+brush wash
+repeat 9 offset 0 114 scatter 456 29 jitter 45 {
+  load cement 1
+  stroke -112 18 1 -> 511 56 1 -> 1215 22 0.94
+}
+brush trowel
+repeat 24 scatter 512 512 jitter 89 {
+  load bluegrey 0.74
+  mix cement 0.3
+  stroke 193 514 0.69 28 -> 488 509 0.87 12 -> 901 488 0.64 -29
+  load limestone 0.76
+  mix sand 0.48
+  stroke 592 194 0.73 -42 -> 559 451 0.99 37 -> 443 720 0.58 17
+}
+dry 0.63
+brush scuff
+repeat 118 scatter 512 512 jitter 43 {
+  load pewter 0.74
+  stroke 428 412 0.22 -> 515 507 0.93 26 -> 698 571 0.07
+  load salt 0.55
+  mix cement 0.24
+  stroke 433 520 0.28 -> 518 486 0.78 -> 636 487 0
+}
+dry 1
+# Small chips of ceramic and blue stone
+brush edge
+repeat 95 scatter 512 512 jitter 6 {
+  load terracotta 0.71
+  mix sand 0.39
+  stroke 503 512 0.05 -> 512 515 0.56 34 -> 522 509 0.15
+  load steel 0.81
+  mix pewter 0.24
+  stroke 610 334 0.15 -> 615 341 0.65 -28 -> 625 349 0.03
+}
+brush point
+repeat 1190 scatter 512 512 jitter 3 {
+  load slate 0.79
+  mix sand 0.38
+  stroke 511 511 0.21 -> 514 512 0.91 -> 517 513 0
+  load salt 0.82
+  stroke 511 514 0.16 -> 517 516 0.61
+}
+repeat 64 scatter 512 512 {
+  repeat 9 scatter 44 26 jitter 4 {
+    load steel 0.69
+    stroke 509 507 0.18 -> 514 508 0.73
+  }
+}
+dry 0.84
+brush trowel
+repeat 26 scatter 512 512 jitter 90 {
+  load cement 0.48
+  stroke 296 458 0.56 -18 -> 494 522 0.91 -35 -> 731 492 0.45 39
+}

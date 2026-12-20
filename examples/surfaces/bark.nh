@@ -1,0 +1,66 @@
+# Flaking red bark. Broken vertical plates, sunlit edges and cool lichen.
+seed 374
+brush wash
+repeat 8 offset 128 0 scatter 20 470 jitter 42 {
+  load cacao 1
+  stroke 76 -123 1 -> 78 477 1 -> 22 1176 1
+}
+dry 0.8
+brush broad
+repeat 10 offset 102 0 scatter 16 490 jitter 20 {
+  load mahogany 1
+  stroke 42 -48 0.5 -> 21 314 0.9 -> 46 693 0.56 -> 24 968 0.33
+  load cedar 0.88
+  stroke 67 966 0.31 18 -> 54 697 0.67 27 -> 58 465 0.54 -19 -> 50 204 0
+}
+dry 1
+# A split, interrupted by a knot and rejoining the grain
+brush bristle
+load mulberry 0.98
+stroke 648 -103 0.13 -> 666 84 0.3 -> 619 227 0.73 -> 658 416 0.28 -> 672 618 0
+load resin 0.92
+stroke 715 462 0 -> 688 332 0.51 -> 689 229 0.86 -> 658 163 0.39 -> 689 16 0
+load cacao 1
+stroke 640 204 0.53 -> 660 244 0.55 -> 649 293 0.27 -> 626 220 0.15
+dry 0.87
+# A shared shift keeps each fissure paired with the ridge beside it
+repeat 19 offset 54 0 scatter 12 507 jitter 11 {
+  load cacao 0.96
+  stroke 6 118 0 -> 13 241 0.38 19 -> -24 376 0.43 -37 -> -9 550 0.23 -> 2 846 0
+  load resin 0.78
+  mix cedar 0.24
+  stroke 34 191 0.12 -> 30 251 0.48 -> -1 397 0.43 -> 17 609 0
+}
+brush rake
+repeat 37 scatter 512 512 jitter 19 {
+  load honey 0.61
+  mix resin 0.62
+  stroke 519 333 0 -> 506 459 0.73 -> 520 638 0
+  load mulberry 0.73
+  stroke 486 638 0.08 -> 474 525 0.69 -> 487 284 0
+}
+brush tip
+repeat 36 scatter 512 512 jitter 13 {
+  load mulberry 0.91
+  stroke 511 294 0 -> 520 438 0.63 -> 497 489 0.89 -> 493 553 0.29 -> 498 736 0
+  load resin 0.76
+  stroke 536 411 0 -> 516 493 0.46 -> 511 575 0
+}
+dry 1
+brush rake
+repeat 14 scatter 512 512 {
+  repeat 4 scatter 24 42 jitter 13 {
+    load fir 0.51
+    mix lichen 0.45
+    mix cacao 0.22
+    stroke 482 535 0.14 -> 507 482 0.56 -> 512 453 0.06
+  }
+  brush tip
+  repeat 11 scatter 35 54 jitter 7 {
+    load lichen 0.44
+    mix resin 0.19
+    mix mahogany 0.22
+    stroke 492 505 0.06 -> 506 491 0.49 -> 511 478 0
+  }
+  brush rake
+}

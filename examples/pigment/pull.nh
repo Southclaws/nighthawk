@@ -1,0 +1,27 @@
+seed 58
+brush mop
+load blue 0.93
+stroke 428 188 0.5 -15 -> 259 171 0.76 -> 181 245 0.82 -> 291 290 0.76 12 -> 524 222 0.46 30
+load carmine 0.92
+stroke 737 199 0.51 -> 925 163 0.83 -> 1012 220 0.8 -> 911 289 0.86 -> 674 253 0.43 -21
+load lemon 0.5
+stroke 614 256 0.89 10 -> 494 249 0.84 -> 382 215 0.6 -> 251 260 0.18
+load lemon 0.5
+stroke 574 243 0.94 -18 -> 698 190 0.81 -> 815 204 0.73 -> 946 257 0.28
+brush filbert
+load lemon 0.21
+stroke 534 247 0.71 -> 664 266 0.84 -> 764 254 0.57 -> 879 279 0.21
+load lemon 0.21
+stroke 649 162 0.64 -> 553 213 0.92 -> 431 242 0.59 -> 321 221 0.22
+
+# Everything above is identical to sweep.nh. Wipe the tips before each pull.
+brush mop
+smudge
+stroke 234 267 0.56 -> 378 204 0.82 -> 529 247 0.72 -> 695 207 0.54
+smudge
+stroke 946 229 0.51 -> 845 246 0.85 -> 733 227 0.78 -> 637 181 0.41
+brush filbert
+smudge
+stroke 594 196 0.62 -> 463 240 0.94 -> 320 226 0.74 -> 199 258 0.3
+smudge
+stroke 601 245 0.79 -> 758 208 0.97 -> 903 257 0.69 -> 1027 209 0.29

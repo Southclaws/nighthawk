@@ -1,0 +1,89 @@
+# Two weathered boards
+seed 71
+brush block
+repeat 8 offset 138 0 jitter 14 {
+  load cedar 1
+  mix bark 0.55
+  stroke 35 -50 -> 28 515 -> 50 1090
+}
+dry 1
+brush flat
+repeat 8 offset 143 0 jitter 25 {
+  load umber 0.94
+  mix cedar 0.5
+  stroke 38 -20 0.8 -> 74 428 0.6 -> 22 1080 0.42
+  load bark 1
+  mix ochre 0.27
+  stroke 104 -50 0.54 -> 145 448 1 -> 110 1040 0.52
+}
+dry 0.95
+brush rake
+repeat 32 offset 35 0 jitter 17 {
+  load umber 0.75
+  stroke 0 -10 0.53 -> 16 340 0.41 -> 15 641 0.65 -> 3 1070 0.35
+  load sage 0.5
+  mix bark 0.45
+  stroke 16 1050 0.65 -> 10 760 0.6 -> 32 470 0.85 -> 24 -10 0.4
+}
+dry 1
+
+# Heartwood
+brush flat
+load cedar 1
+stroke 269 187 0 -> 283 322 1 -> 280 447 1 -> 263 545 0
+load umber 1
+stroke 275 282 0 -> 268 359 0.92 -> 286 438 0
+brush filbert
+load ink 1
+stroke 267 318 0 -> 273 349 0.83 -> 266 393 0
+load bark 0.8
+stroke 267 346 0 -> 273 380 0.35 -> 295 341 0.39 -> 270 289 0.27 -> 249 366 0.1
+brush liner
+repeat 5 offset 9 0 jitter 4 {
+  load umber 0.84
+  stroke 268 12 0 -> 284 191 0.52 -> 311 333 1 -> 287 472 0.68 -> 260 697 0
+  load ochre 0.72
+  stroke 280 172 0 -> 314 337 0.68 -> 276 539 0
+}
+repeat 4 offset -11 0 jitter 4 {
+  load umber 1
+  stroke 235 -20 0.6 -> 259 215 0.42 -> 225 368 1 -> 242 511 0.81 -> 201 856 0
+  load bark 0.86
+  stroke 238 186 0 -> 219 375 1 -> 234 562 0
+}
+
+# Split and chipped edge
+brush filbert
+load ink 1
+stroke 498 -50 0.89 -> 507 298 0.8 -> 496 630 0.82 -> 503 1070 1
+load umber 1
+stroke 480 -20 -> 493 330 -> 479 701 -> 491 1060
+dry 1
+brush rake
+load gold 0.95
+stroke 527 -5 0.53 -> 526 325 0.32 -> 512 623 0.55 -> 519 1070 0.4
+brush liner
+load ink 1
+stroke 506 46 0 -> 530 175 1 -> 531 260 0.63 -> 517 404 0
+stroke 482 448 0.9 -> 453 601 0.8 -> 440 612 1 -> 447 884 0
+stroke 750 1050 1 -> 742 862 0.83 -> 756 798 1 -> 751 607 0
+load gold 0.8
+stroke 759 950 0 -> 747 865 0.55 -> 761 798 0.52 -> 756 611 0
+dry 1
+
+# Old paint and gouges
+brush rake
+repeat 13 offset 84 0 scatter 16 250 jitter 14 {
+  load jade 0.46
+  mix sage 0.55
+  stroke 11 94 0.2 -> 20 325 0.99 -> 8 640 0
+  load light 0.38
+  stroke 9 950 0.69 -> 20 825 0.87 -> 5 624 0
+}
+brush liner
+repeat 86 scatter 520 550 jitter 9 {
+  load ink 0.52
+  stroke 512 415 0 -> 510 492 0.6 -> 517 617 0
+  load gold 0.55
+  stroke 514 420 0 -> 513 485 0.55 -> 512 544 0
+}

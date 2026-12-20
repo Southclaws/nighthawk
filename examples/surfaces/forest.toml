@@ -1,0 +1,80 @@
+# Tree surfaces in low autumn sun
+[canvas]
+width = 1024
+height = 1024
+wrap = true
+ground = "#242033"
+grain = 0.4
+
+[medium]
+thickness = 0.88
+viscosity = 0.77
+wetness = 0.74
+pickup = 0.26
+drying_distance = 580
+coagulation = 0.64
+
+[palette]
+mulberry = "#371C37"
+cacao = "#542537"
+mahogany = "#833B32"
+cedar = "#B9532D"
+resin = "#DC863D"
+honey = "#FFBE51"
+glow = "#FFE692"
+currant = "#8A2147"
+chilli = "#D53229"
+persimmon = "#F66024"
+balsam = "#103038"
+fir = "#115045"
+jade = "#117663"
+fern = "#519345"
+lime = "#A2C543"
+pear = "#CBE365"
+lichen = "#A0B883"
+mist = "#66BBA2"
+
+[brushes.wash]
+width = 342
+bristles = 942
+clumping = 0.29
+wobble = 0.4
+spread = 0.12
+stiffness = 0.76
+capacity = 0.99
+
+[brushes.broad]
+width = 193
+bristles = 483
+clumping = 0.56
+wobble = 0.73
+spread = 0.19
+stiffness = 0.45
+capacity = 0.95
+
+[brushes.bristle]
+width = 88
+bristles = 157
+clumping = 0.63
+wobble = 0.66
+spread = 0.22
+stiffness = 0.53
+capacity = 0.79
+
+[brushes.rake]
+width = 67
+bristles = 61
+clumping = 0.72
+wobble = 0.54
+spread = 0.21
+stiffness = 0.74
+capacity = 0.61
+
+[brushes.tip]
+width = 22
+bristles = 51
+clumping = 0.54
+wobble = 0.46
+spread = 0.14
+stiffness = 0.53
+capacity = 0.84

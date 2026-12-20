@@ -1,0 +1,75 @@
+# Hollow Wood, last light
+[canvas]
+width = 1024
+height = 1024
+ground = "#322132"
+grain = 0.43
+
+[medium]
+wetness = 0.78
+thickness = 0.72
+pickup = 0.32
+viscosity = 0.74
+drying_distance = 950
+coagulation = 0.68
+
+[palette]
+ink = "#141626"
+fir = "#113639"
+jade = "#39716A"
+sage = "#9AA870"
+umber = "#452632"
+cedar = "#884738"
+bark = "#BA7440"
+ochre = "#E6A133"
+gold = "#FFCE58"
+light = "#FFF1AC"
+ember = "#DF5326"
+rose = "#ED8B6C"
+mist = "#996179"
+dusk = "#554060"
+
+[brushes.block]
+clumping = 0.36
+wobble = 0.32
+width = 186
+bristles = 462
+spread = 0.07
+stiffness = 0.78
+capacity = 1.0
+
+[brushes.flat]
+clumping = 0.64
+wobble = 0.65
+width = 68
+bristles = 143
+spread = 0.13
+stiffness = 0.55
+capacity = 0.84
+
+[brushes.rake]
+clumping = 0.79
+wobble = 0.63
+width = 42
+bristles = 32
+spread = 0.3
+stiffness = 0.8
+capacity = 0.55
+
+[brushes.filbert]
+clumping = 0.55
+wobble = 0.88
+width = 23
+bristles = 52
+spread = 0.15
+stiffness = 0.38
+capacity = 0.64
+
+[brushes.liner]
+clumping = 0.35
+wobble = 0.6
+width = 7
+bristles = 16
+spread = 0.1
+stiffness = 0.5
+capacity = 0.7

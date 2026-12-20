@@ -1,0 +1,58 @@
+# A mass of shadow punctured by light through young leaves
+seed 1694
+brush wash
+repeat 7 offset 148 0 scatter 0 421 jitter 60 {
+  load balsam 1
+  stroke 45 -90 1 -> 90 512 1 -> 40 1142 1
+}
+brush broad
+repeat 44 scatter 512 512 jitter 72 {
+  load fir 0.99
+  stroke 369 632 0.54 32 -> 500 508 0.91 -16 -> 681 397 0.24 -37
+  load jade 0.79
+  stroke 458 521 0.77 34 -> 513 454 0.74 -12 -> 577 331 0.29
+}
+dry 0.9
+# Fan the bristles out in groups. Leave space between the crowns.
+brush bristle
+repeat 27 scatter 512 512 {
+  repeat 7 scatter 101 83 jitter 43 {
+    load balsam 0.94
+    stroke 557 550 0.14 -> 505 530 0.87 -> 422 501 0.37
+    load fern 0.89
+    mix jade 0.38
+    stroke 470 502 0.32 20 -> 500 472 0.87 9 -> 583 431 0.05 -19
+    load fern 0.95
+    stroke 503 514 0.37 -40 -> 465 478 0.83 23 -> 442 410 0
+  }
+  repeat 5 scatter 82 60 jitter 27 {
+    load lime 0.85
+    mix fern 0.42
+    stroke 474 473 0.05 -> 511 435 0.64 -34 -> 559 398 0.1
+    load jade 0.89
+    stroke 489 538 0.14 -> 451 513 0.69 34 -> 403 498 0
+  }
+}
+dry 0.78
+brush bristle
+repeat 19 scatter 512 512 {
+  repeat 4 scatter 91 66 jitter 30 {
+    load jade 0.73
+    mix mist 0.39
+    stroke 548 531 0 -> 506 503 0.58 46 -> 448 506 0.06
+    load lime 0.91
+    mix fern 0.41
+    stroke 508 529 0 -> 482 491 0.61 18 -> 449 463 0
+    load pear 0.73
+    mix fern 0.13
+    stroke 502 485 0.1 -> 527 462 0.39 -19 -> 579 459 0
+  }
+}
+brush tip
+repeat 27 scatter 512 512 {
+  repeat 4 scatter 50 39 jitter 13 {
+    load pear 0.63
+    mix fern 0.34
+    stroke 499 520 0 -> 521 510 0.61 27 -> 533 491 0
+  }
+}

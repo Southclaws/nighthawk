@@ -1,0 +1,27 @@
+# Off-white gesso, scumbled across the dried undercoat
+seed 26
+brush wash
+repeat 8 offset 0 128 scatter 415 24 jitter 30 {
+  load smoke 1
+  mix bone 0.48
+  stroke 1136 75 1 -> 459 24 1 -> -124 11 1
+}
+dry 1
+repeat 9 scatter 512 512 jitter 47 {
+  load chalk 0.94
+  stroke 537 165 0.89 32 -> 500 527 0.96 18 -> 485 895 0.74 -18
+}
+brush broad
+repeat 13 scatter 512 512 jitter 61 {
+  load bone 0.72
+  mix lichen 0.25
+  stroke 819 448 0.82 42 -> 550 532 0.85 8 -> 267 532 0.48 -32
+  load chalk 0.91
+  stroke 347 469 0.82 -22 -> 513 462 0.86 39 -> 778 522 0.72 7
+}
+dry 1
+brush scrape
+repeat 24 scatter 512 512 jitter 48 {
+  load chalk 0.64
+  stroke 498 290 0.65 -42 -> 513 500 0.74 -33 -> 544 752 0.41 -17
+}

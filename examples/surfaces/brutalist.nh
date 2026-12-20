@@ -1,0 +1,82 @@
+# Board-cast concrete. Cool blue slabs, vertical runs and recessed ties.
+seed 76
+brush wash
+repeat 7 offset 142 0 scatter 11 478 jitter 23 {
+  load slate 1
+  stroke 51 -151 1 -> 66 466 1 -> 49 1151 1
+}
+brush chisel
+repeat 4 offset 256 0 {
+  repeat 2 offset 0 512 {
+    load steel 1
+    stroke 62 0 0.78 -> 62 510 0.79
+    load bluegrey 1
+    mix steel 0.53
+    stroke 193 512 0.79 -> 193 0 0.76
+  }
+}
+dry 0.64
+brush trowel
+repeat 32 scatter 512 512 jitter 19 {
+  load pewter 0.58
+  mix cement 0.42
+  stroke 512 216 0.51 32 -> 505 462 0.77 26 -> 516 824 0.48
+  load slate 0.58
+  stroke 416 706 0.58 -22 -> 430 433 0.85 -6 -> 413 280 0.21
+}
+brush scuff
+repeat 62 scatter 512 512 jitter 10 {
+  load salt 0.47
+  mix bluegrey 0.44
+  stroke 489 249 0 -> 510 413 0.91 29 -> 505 788 0.16
+}
+dry 1
+# Staggered slab joints
+brush edge
+repeat 2 offset 0 512 {
+  repeat 2 offset 512 0 {
+    load basalt 0.83
+    stroke -3 4 0.47 -> 515 4 0.39
+    load cement 0.66
+    stroke -6 12 0.21 -> 520 12 0.17
+  }
+}
+repeat 2 offset 512 0 {
+  repeat 2 offset 256 512 {
+    load basalt 0.92
+    stroke 4 0 0.46 -> 4 513 0.41
+    load pewter 0.94
+    stroke 12 14 0.26 -> 12 511 0.21
+  }
+}
+# A few rusty drips stain the mould
+brush scuff
+repeat 2 offset 512 0 {
+  load rust 0.51
+  mix terracotta 0.51
+  mix slate 0.42
+  stroke 117 122 0.52 -> 122 195 0.66 22 -> 119 342 0
+  load bronze 0.52
+  mix sand 0.43
+  stroke 370 390 0.41 -> 387 476 0.73 -> 389 657 0
+}
+dry 1
+brush point
+repeat 515 scatter 512 512 jitter 3 {
+  load slate 0.57
+  stroke 511 509 0.33 -> 513 512 0.55
+  load limestone 0.47
+  stroke 512 513 0.39 -> 514 514 0.14
+}
+# Tie holes
+brush edge
+repeat 4 offset 256 0 {
+  repeat 4 offset 0 256 {
+    load pewter 1
+    stroke 127 115 0.17 -> 127 131 1 -> 127 146 0.27
+    load basalt 1
+    stroke 126 113 0.1 -> 126 126 0.87 -> 126 139 0.12
+    load slate 0.85
+    stroke 125 125 0.05 -> 126 131 0.57 -> 126 138 0
+  }
+}

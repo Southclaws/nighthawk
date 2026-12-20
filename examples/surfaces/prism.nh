@@ -1,0 +1,98 @@
+# Glacial fracture. Split long faces lengthwise into changing planes.
+seed 913
+brush wash
+repeat 9 offset 121 0 scatter 22 425 {
+  load abyss 1
+  stroke -295 1180 1 -> 512 -152 1
+  load lapis 0.94
+  mix slate 0.45
+  stroke 573 -152 1 -> -216 1180 1
+}
+dry 0.82
+brush chisel
+repeat 18 scatter 512 512 {
+  load amethyst 0.87
+  mix lapis 0.39
+  stroke 307 865 0 -> 546 416 1 -31 -> 666 189 0
+  load abyss 1
+  stroke 286 857 0 -> 476 403 0.94 20 -> 656 168 0
+}
+dry 0.85
+# Deep-set faces
+repeat 12 scatter 512 512 {
+  brush facet
+  load malachite 0.97
+  stroke 294 736 0.300 42.7 -> 446 492 0.348 42.7
+  load lapis 0.97
+  stroke 345 802 0.194 -12.6 -> 498 558 0.226 -12.6
+  load abyss 0.97
+  stroke 425 799 0.241 -52.2 -> 578 555 0.281 -52.2
+  load lagoon 0.97
+  stroke 565 363 0 32.1 -> 446 492 0.348 32.1
+  load amethyst 0.97
+  stroke 565 363 0 0.5 -> 498 558 0.226 0.5
+  load steel 0.97
+  stroke 565 363 0 -16.2 -> 578 555 0.281 -16.2
+  brush edge
+  load amethyst 0.85
+  stroke 461 545 0.43 -> 308 789 0
+  brush point
+  load steel 0.54
+  stroke 432 438 0 -> 461 545 0.92 -> 535 571 0
+}
+dry 1
+# Long faults
+repeat 8 scatter 512 512 {
+  brush facet
+  load lapis 0.97
+  stroke 355 852 0.350 36.4 -> 427 512 0.407 36.4
+  load abyss 0.97
+  stroke 445 901 0.255 -10.1 -> 517 561 0.296 -10.1
+  load slate 0.97
+  stroke 536 874 0.271 -45.8 -> 608 534 0.316 -45.8
+  load amethyst 0.97
+  stroke 491 403 0 17.8 -> 427 512 0.407 17.8
+  load bluegrey 0.97
+  stroke 491 403 0 11.3 -> 517 561 0.296 11.3
+  load malachite 0.97
+  stroke 491 403 0 8.0 -> 608 534 0.316 8.0
+  brush edge
+  load bluegrey 0.85
+  stroke 469 559 0.43 -> 397 900 0
+  brush point
+  load steel 0.54
+  stroke 385 465 0 -> 469 559 0.92 -> 566 562 0
+}
+dry 1
+# Fresh breaks
+repeat 5 scatter 512 512 {
+  brush facet
+  load lagoon 0.97
+  stroke 305 681 0.279 46.1 -> 455 490 0.324 46.1
+  load malachite 0.97
+  stroke 342 747 0.168 -14.1 -> 492 555 0.195 -14.1
+  load abyss 0.97
+  stroke 416 748 0.229 -55.4 -> 566 556 0.267 -55.4
+  load glacier 0.97
+  stroke 567 392 0 35.1 -> 455 490 0.324 35.1
+  load ice 0.9
+  mix glacier 0.22
+  stroke 567 392 0 -0.9 -> 492 555 0.195 -0.9
+  load lagoon 0.97
+  stroke 567 392 0 -17.9 -> 566 556 0.267 -17.9
+  brush edge
+  load glacier 0.71
+  stroke 460 541 0.43 -> 311 733 0
+  brush point
+  load steel 0.54
+  stroke 449 438 0 -> 460 541 0.92 -> 524 569 0
+}
+
+# Hairline cracks and small refractions over the deeper blue
+dry 0.89
+brush scuff
+repeat 16 scatter 512 512 {
+  load glacier 0.51
+  mix malachite 0.39
+  stroke 451 583 0 -> 585 390 0.79 32 -> 640 310 0
+}

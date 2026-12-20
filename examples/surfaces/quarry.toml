@@ -1,0 +1,101 @@
+# Mineral surfaces. Blue-violet shadows, warm inclusions and oxidised metal.
+[canvas]
+width = 1024
+height = 1024
+wrap = true
+ground = "#3A405D"
+grain = 0.48
+
+[medium]
+thickness = 0.78
+viscosity = 0.74
+wetness = 0.58
+pickup = 0.2
+drying_distance = 765
+coagulation = 0.58
+
+[palette]
+basalt = "#1E2337"
+slate = "#374361"
+steel = "#586F94"
+bluegrey = "#7C90A8"
+pewter = "#96A1AD"
+cement = "#ACADA9"
+sand = "#BEACA1"
+limestone = "#DBCDB5"
+salt = "#F5EDD0"
+terracotta = "#CF7353"
+rust = "#853E39"
+gold = "#EFB650"
+bronze = "#A97941"
+amber = "#FFD480"
+malachite = "#246869"
+lagoon = "#159C9D"
+glacier = "#62D2CB"
+ice = "#C7FFF0"
+amethyst = "#6964B0"
+lapis = "#3452A3"
+abyss = "#11284A"
+
+[brushes.wash]
+width = 316
+bristles = 958
+spread = 0.09
+stiffness = 0.72
+clumping = 0.37
+wobble = 0.31
+capacity = 1.0
+
+[brushes.trowel]
+width = 177
+bristles = 424
+spread = 0.13
+stiffness = 0.84
+clumping = 0.64
+wobble = 0.47
+capacity = 0.83
+
+[brushes.chisel]
+width = 154
+bristles = 537
+spread = 0.04
+stiffness = 0.91
+clumping = 0.14
+wobble = 0.06
+capacity = 0.98
+
+[brushes.scuff]
+width = 79
+bristles = 92
+spread = 0.23
+stiffness = 0.77
+clumping = 0.61
+wobble = 0.6
+capacity = 0.76
+
+[brushes.edge]
+width = 25
+bristles = 84
+spread = 0.04
+stiffness = 0.83
+clumping = 0.19
+wobble = 0.08
+capacity = 0.94
+
+[brushes.point]
+width = 7
+bristles = 22
+spread = 0.08
+stiffness = 0.68
+clumping = 0.32
+wobble = 0.16
+capacity = 0.79
+
+[brushes.facet]
+width = 246
+bristles = 971
+spread = 0.025
+stiffness = 0.98
+clumping = 0.11
+wobble = 0.027
+capacity = 0.98

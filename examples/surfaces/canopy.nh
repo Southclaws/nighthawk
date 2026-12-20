@@ -1,0 +1,51 @@
+# Maple crowns. Low raking strokes in the shade, loaded short pulls in sunlight.
+seed 257
+brush wash
+repeat 7 offset 0 147 scatter 446 12 jitter 55 {
+  load mulberry 1
+  mix currant 0.49
+  stroke -187 38 1 -> 509 76 1 -> 1215 11 1
+}
+brush broad
+repeat 31 scatter 512 512 jitter 67 {
+  load currant 0.97
+  stroke 295 583 0.52 -> 476 527 1 -> 733 566 0.54
+  load chilli 0.86
+  stroke 742 503 0.62 33 -> 520 449 0.97 -44 -> 367 469 0.14 -32
+}
+dry 0.8
+brush broad
+repeat 16 scatter 512 512 {
+  repeat 5 scatter 99 72 jitter 45 {
+    load chilli 0.98
+    stroke 407 502 0.34 46 -> 504 447 0.82 23 -> 616 440 0.14 11
+    load persimmon 0.87
+    stroke 560 485 0.14 -21 -> 493 418 0.5 39 -> 433 397 0.19
+  }
+}
+dry 1
+brush bristle
+repeat 21 scatter 512 512 {
+  repeat 8 scatter 102 61 jitter 37 {
+    load currant 0.87
+    mix mahogany 0.39
+    stroke 454 573 0.1 -> 515 562 0.72 36 -> 578 579 0.1
+    load persimmon 0.87
+    mix cedar 0.42
+    stroke 453 525 0 -> 505 486 0.72 -22 -> 572 454 0
+    load honey 0.92
+    mix persimmon 0.34
+    mix resin 0.31
+    stroke 536 480 0.09 -> 499 444 0.57 43 -> 468 397 0
+  }
+  repeat 4 scatter 74 39 jitter 24 {
+    load glow 0.76
+    mix honey 0.44
+    stroke 465 423 0.1 -> 497 399 0.42 -36 -> 550 405 0
+  }
+}
+brush rake
+repeat 26 scatter 512 512 jitter 39 {
+  load honey 0.56
+  stroke 457 543 0 -> 533 511 0.79 -> 572 476 0.08
+}

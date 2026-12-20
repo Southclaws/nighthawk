@@ -1,0 +1,109 @@
+# Recessed mineral terraces. Carve out broad bronze planes, then break the edges.
+seed 634
+brush wash
+repeat 7 offset 148 0 scatter 12 440 jitter 14 {
+  load basalt 1
+  mix malachite 0.48
+  stroke 40 -70 1 -> 50 1109 1
+}
+dry 1
+brush facet
+repeat 2 offset 512 0 {
+  repeat 2 offset 0 512 {
+    load bronze 1
+    mix malachite 0.29
+    stroke 111 -35 0.73 -> 111 507 0.73
+    load bronze 1
+    stroke 128 366 0.93 -> 420 366 0.93
+    load sand 0.96
+    mix bronze 0.43
+    stroke 417 136 0.96 -> 111 136 0.96
+    load malachite 0.95
+    stroke 313 143 0.7 -> 313 457 0.7
+    load basalt 1
+    stroke 323 151 0.52 -> 323 462 0.52
+  }
+}
+dry 0.93
+brush chisel
+repeat 2 offset 512 0 {
+  repeat 2 offset 0 512 {
+    load malachite 0.95
+    stroke 504 167 0.9 -> 321 167 0.88
+    load slate 0.91
+    mix bronze 0.6
+    stroke 117 365 0.98 -> 117 105 0.98
+    load limestone 0.99
+    mix bronze 0.23
+    stroke 196 135 0.75 -> 199 270 0.75
+    load bronze 0.91
+    stroke 246 289 0.28 -> 70 289 0.28
+    load bluegrey 0.91
+    mix malachite 0.38
+    stroke 495 387 0.74 -> 390 388 0.76
+  }
+}
+# Larger mineral faults span the half-tile repeats
+brush facet
+load bronze 1
+stroke 742 83 0.76 -> 428 76 0.72
+load limestone 0.92
+mix sand 0.36
+stroke 535 41 0.41 -> 540 531 0.43
+load basalt 0.91
+stroke 625 265 0.28 -> 628 917 0.25
+load malachite 1
+stroke 733 826 0.54 -> 730 600 0.56
+load sand 0.92
+stroke -141 718 0.84 -> 148 722 0.84
+load bronze 0.94
+stroke 348 675 0.58 -> 345 909 0.56
+dry 1
+# Casting lines
+brush edge
+repeat 2 offset 512 0 {
+  repeat 2 offset 0 512 {
+    load basalt 1
+    stroke 301 155 0.8 -> 296 517 0.77
+    stroke 251 158 0.81 -> 490 155 0.81
+    load amber 0.85
+    stroke 253 146 0.36 -> 471 146 0.26
+    load gold 0.89
+    stroke 280 198 0.49 -> 276 494 0.32
+    load glacier 0.84
+    stroke 323 189 0.26 -> 324 355 0.21
+    load basalt 1
+    stroke 84 415 0.73 -> 249 415 0.73
+    stroke 80 319 0.63 -> 80 419 0.63
+    load sand 0.93
+    stroke 87 433 0.61 -> 205 433 0.6
+    load basalt 0.95
+    stroke 162 109 0.31 -> 160 242 0.35
+  }
+}
+brush point
+repeat 2 offset 512 0 {
+  repeat 3 offset 9 0 {
+    load amber 0.93
+    stroke 390 293 0.82 -> 391 486 0.88
+    load basalt 1
+    stroke 391 789 0.71 -> 391 990 0.88
+  }
+}
+# Worn through to stone
+dry 0.95
+brush trowel
+repeat 11 scatter 512 512 jitter 14 {
+  load malachite 0.39
+  mix bronze 0.37
+  stroke 410 512 0.16 -> 499 514 0.85 -> 713 513 0.55
+}
+brush scuff
+repeat 47 scatter 512 512 jitter 14 {
+  load lagoon 0.36
+  mix malachite 0.49
+  stroke 509 447 0.4 -> 518 529 0.71 -> 516 669 0.17
+  load gold 0.34
+  mix bronze 0.42
+  stroke 473 506 0.14 -> 525 504 0.52 -> 583 504 0
+}

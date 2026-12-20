@@ -1,0 +1,59 @@
+# Overlapping chitin plates, painted from the bottom up
+seed 802
+brush flat
+repeat 12 offset 0 44 jitter 8 {
+  load deep 1
+  stroke -6 10 1 -> 269 5 1 -> 530 11 1
+}
+dry 1
+repeat 4 offset 0 -128 {
+  repeat 2 offset 128 -64 {
+    repeat 2 offset 256 0 jitter 2 {
+      brush flat
+      load ink 1
+      stroke -7 456 1 -> 57 496 0.95 -> 128 526 0.8 -> 192 502 1 -> 264 456 1
+      load deep 1
+      stroke -9 442 1 -> 68 480 1 -> 128 519 0.72 -> 186 481 1 -> 265 444 1
+      load teal 1
+      stroke -3 433 0.91 -> 61 470 1 -> 126 500 0.95 -> 196 472 1 -> 262 432 0.92
+      load jade 0.97
+      stroke 8 440 0.4 -> 65 470 0.77 -> 128 505 0.15
+      brush edge
+      load deep 1
+      stroke 145 528 0 -> 167 491 1 -> 189 462 0
+      stroke 158 515 0 -> 181 484 0.72 -> 204 457 0
+      load ink 1
+      stroke 0 485 0 -> 72 506 0.91 -> 131 548 1 -> 182 507 0.83 -> 255 481 0
+      load jade 0.95
+      stroke 30 492 0 -> 77 506 0.69 -> 130 537 0.72 -> 171 506 0
+      load foam 0.82
+      stroke 13 464 0.13 -> 49 480 0.93 -> 97 508 0
+    }
+  }
+}
+dry 1
+
+# Gild the edges last, including the ones crossing the top of the tile
+repeat 4 offset 0 -128 {
+  repeat 2 offset 128 -64 {
+    repeat 2 offset 256 0 jitter 2 {
+      brush edge
+      load brass 1
+      stroke 104 496 0 -> 128 535 1 -> 154 492 0
+      load copper 0.94
+      stroke 129 530 0.72 -> 148 499 0
+      brush fine
+      load ivory 1
+      stroke 96 503 0 -> 119 522 0.91 -> 127 535 0
+      stroke 33 468 0 -> 49 475 1 -> 87 499 0
+      load brass 0.93
+      stroke 124 510 0 -> 129 515 1 -> 133 508 0
+      load foam 0.78
+      stroke 135 537 0 -> 176 501 0.84 -> 208 488 0
+      repeat 6 scatter 31 6 jitter 3 {
+        load teal 0.62
+        stroke 52 484 0 -> 72 507 0.74
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# Oxidised copper. Lay down the fresh metal first.
+seed 37
+brush ground
+repeat 14 offset 73 0 scatter 0 415 jitter 54 {
+  load rust 1
+  stroke 281 -62 1 -> 16 617 1 -> -152 1068 1
+  load copper 1
+  stroke -115 1082 1 -> 69 489 1 -> 258 -147 1
+}
+dry 1
+brush flat
+repeat 335 scatter 512 512 jitter 57 {
+  load deep 0.96
+  stroke 386 634 0 -> 511 528 1 -> 534 436 0.68 -> 601 329 0
+  load patina 0.87
+  stroke 409 586 0 -> 532 487 1 -> 628 431 0
+}
+dry 0.7
+brush dry
+repeat 275 scatter 520 510 jitter 27 {
+  load aqua 0.58
+  stroke 493 547 0 -> 507 519 0.86 -> 555 473 0
+  load brass 0.42
+  mix copper 0.6
+  stroke 495 537 0 -> 526 509 0.59 -> 544 473 0
+}
+# Pitted areas within the bloom
+brush dry
+repeat 95 scatter 512 512 {
+  repeat 7 scatter 42 34 jitter 18 {
+    load deep 0.63
+    mix copper 0.19
+    stroke 471 491 0 -> 506 525 0.81 -> 523 526 0
+    load aqua 0.47
+    stroke 482 500 0 -> 498 521 0.69 -> 535 527 0
+  }
+}
+dry 1
+brush fine
+repeat 57 scatter 512 512 {
+  repeat 13 scatter 38 26 jitter 3 {
+    load spruce 0.62
+    stroke 501 511 0.1 -> 508 507 0.92 -> 511 502 0
+    load aqua 0.52
+    stroke 503 515 0.32 -> 509 511 0.84 -> 513 506 0
+  }
+}
+dry 1
+# Abrasions
+brush thread
+repeat 22 scatter 512 512 jitter 9 {
+  load copper 0.88
+  stroke 447 545 0 -> 494 521 0.99 -> 557 503 0
+  load brass 0.73
+  stroke 479 536 0 -> 510 515 0.79 -> 551 504 0
+}

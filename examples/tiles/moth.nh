@@ -1,0 +1,157 @@
+# Night moth. Indigo field, double selvage, silver and green embroidery.
+seed 729
+brush ground
+repeat 11 offset 94 0 scatter 0 280 {
+  load ink 1
+  stroke 22 -160 1 -> 41 1120 1
+  load spruce 1
+  stroke 41 1130 1 -> 38 -80 1
+}
+dry 1
+brush flat
+repeat 18 offset 57 0 scatter 6 400 jitter 11 {
+  load deep 0.7
+  stroke 12 1164 0 -> 40 671 0.91 -> 24 131 0
+  load ink 0.91
+  stroke 5 101 0 -> 8 391 0.85 -> 10 1089 0
+}
+brush thread
+repeat 256 offset 4 0 scatter 0 499 jitter 1 {
+  load patina 0.61
+  stroke 1 0 -> 1 1047
+}
+repeat 256 offset 0 4 scatter 489 0 jitter 1 {
+  load shale 0.7
+  stroke 1044 0 -> 0 0
+}
+dry 1
+repeat 2 offset 828 0 {
+  brush trim
+  repeat 8 offset 0 128 {
+    load aqua 0.89
+    stroke 98 0 0 -> 76 44 0.57 -> 98 64 0.15 -> 120 89 0.57 -> 98 129 0
+    load patina 1
+    stroke 98 0 0 -> 120 44 0.57 -> 98 64 0.15 -> 76 89 0.57 -> 98 129 0
+    load ivory 0.89
+    stroke 98 15 0 -> 98 36 0.61 -> 98 51 0
+    stroke 98 77 0 -> 98 93 0.59 -> 98 116 0
+  }
+  brush fine
+  repeat 4 offset 0 256 {
+    load gold 0.83
+    stroke 53 -5 -> 53 264
+    load gold 0.83
+    stroke 141 -5 -> 141 264
+  }
+}
+brush fine
+repeat 138 scatter 310 500 {
+  load ivory 0.84
+  stroke 497 508 0 -> 497 513 0.94 -> 497 519 0
+}
+# Crescent on the join
+brush ground
+load ivory 1
+stroke 512 -111 0 -> 512 -93 0.69 -> 512 1 1 -> 512 92 0.65 -> 512 112 0
+dry 1
+load spruce 1
+stroke 549 -142 0 -> 549 -122 0.74 -> 549 -38 1 -> 549 53 0.66 -> 549 74 0
+brush trim
+load gold 1
+stroke 550 -89 0 -> 550 -38 0.85 -> 550 13 0
+stroke 515 -38 0 -> 550 -38 0.72 -> 585 -38 0
+dry 1
+# Left wing
+brush ground
+load ink 1
+stroke 517 488 0.49 -20 -> 386 439 1 -40 -> 257 335 1 -42 -> 172 264 0.08 -27
+stroke 489 510 0.7 -> 364 589 1 -> 303 695 0.66 -> 255 786 0
+load patina 1
+stroke 493 475 0.2 -37 -> 359 411 0.84 -25 -> 269 331 0.79 -41 -> 177 267 0 -18
+load deep 1
+stroke 488 510 0.47 -> 368 595 0.91 -> 312 688 0.5 -> 264 794 0
+brush flat
+load aqua 1
+stroke 490 491 0 -> 374 460 0.78 -> 273 370 0.89 -> 203 288 0
+load ink 1
+stroke 481 515 0 -> 375 505 0.48 -> 274 439 0.59 -> 216 367 0
+load patina 0.92
+stroke 471 535 0 -> 369 622 0.74 -> 303 719 0
+load aqua 0.88
+stroke 461 560 0 -> 398 641 0.55 -> 330 812 0
+brush trim
+load gold 1
+stroke 499 472 0 -> 394 377 0.73 -> 281 311 0.85 -> 176 260 0
+stroke 485 521 0 -> 386 550 0.57 -> 306 584 0.36 -> 262 655 0
+load ivory 1
+stroke 479 492 0 -> 353 440 0.67 -> 252 352 0.61 -> 188 273 0
+stroke 415 564 0 -> 349 626 0.74 -> 287 737 0
+brush flat
+load ink 1
+stroke 334 342 0 -> 334 377 0.83 -> 334 414 0
+load gold 1
+stroke 334 354 0 -> 334 378 0.51 -> 334 399 0
+brush trim
+load ivory 1
+stroke 335 362 0 -> 335 376 0.8 -> 335 390 0
+load ink 1
+stroke 332 564 0 -> 358 619 0.89 -> 376 680 0
+brush fine
+load gold 1
+stroke 507 426 0.64 -> 482 359 1 -> 432 304 0.72 -> 417 264 0
+stroke 519 413 0.74 -> 482 322 0.59 -> 465 303 0
+stroke 475 551 0 -> 425 644 1 -> 369 729 0
+# Right wing
+brush ground
+load ink 1
+stroke 507 488 0.49 -20 -> 638 439 1 -40 -> 767 335 1 -42 -> 852 264 0.08 -27
+stroke 535 510 0.7 -> 660 589 1 -> 721 695 0.66 -> 769 786 0
+load patina 1
+stroke 531 475 0.2 -37 -> 665 411 0.84 -25 -> 755 331 0.79 -41 -> 847 267 0 -18
+load deep 1
+stroke 536 510 0.47 -> 656 595 0.91 -> 712 688 0.5 -> 760 794 0
+brush flat
+load aqua 1
+stroke 534 491 0 -> 650 460 0.78 -> 751 370 0.89 -> 821 288 0
+load ink 1
+stroke 543 515 0 -> 649 505 0.48 -> 750 439 0.59 -> 808 367 0
+load patina 0.92
+stroke 553 535 0 -> 655 622 0.74 -> 721 719 0
+load aqua 0.88
+stroke 563 560 0 -> 626 641 0.55 -> 694 812 0
+brush trim
+load gold 1
+stroke 525 472 0 -> 630 377 0.73 -> 743 311 0.85 -> 848 260 0
+stroke 539 521 0 -> 638 550 0.57 -> 718 584 0.36 -> 762 655 0
+load ivory 1
+stroke 545 492 0 -> 671 440 0.67 -> 772 352 0.61 -> 836 273 0
+stroke 609 564 0 -> 675 626 0.74 -> 737 737 0
+brush flat
+load ink 1
+stroke 690 342 0 -> 690 377 0.83 -> 690 414 0
+load gold 1
+stroke 690 354 0 -> 690 378 0.51 -> 690 399 0
+brush trim
+load ivory 1
+stroke 689 362 0 -> 689 376 0.8 -> 689 390 0
+load ink 1
+stroke 692 564 0 -> 666 619 0.89 -> 648 680 0
+brush fine
+load gold 1
+stroke 517 426 0.64 -> 542 359 1 -> 592 304 0.72 -> 607 264 0
+stroke 505 413 0.74 -> 542 322 0.59 -> 559 303 0
+stroke 549 551 0 -> 599 644 1 -> 655 729 0
+dry 1
+brush flat
+load ink 1
+stroke 512 378 0 -> 512 459 0.92 -> 512 551 0.77 -> 512 721 0
+brush trim
+load brass 1
+stroke 512 383 0 -> 512 459 1 -> 512 561 0.8 -> 512 714 0
+load ivory 1
+stroke 512 422 0 -> 512 474 0.9 -> 512 556 0
+brush fine
+repeat 6 offset 0 17 {
+  load ink 0.97
+  stroke 491 554 0 -> 512 559 0.89 -> 534 554 0
+}

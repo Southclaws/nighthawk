@@ -1,0 +1,63 @@
+# Broad oils. Each stroke covers between an eighth and a third of the tile.
+[canvas]
+width = 1024
+height = 1024
+wrap = true
+ground = "#56463E"
+grain = 0.34
+
+[medium]
+thickness = 0.91
+viscosity = 0.79
+wetness = 0.88
+pickup = 0.31
+drying_distance = 615
+coagulation = 0.66
+
+[brushes.wash]
+width = 370
+bristles = 1040
+clumping = 0.25
+wobble = 0.23
+spread = 0.06
+stiffness = 0.71
+capacity = 1.0
+
+[brushes.broad]
+width = 242
+bristles = 749
+clumping = 0.57
+wobble = 0.59
+spread = 0.14
+stiffness = 0.39
+capacity = 0.96
+
+[brushes.scrape]
+width = 158
+bristles = 352
+clumping = 0.78
+wobble = 0.45
+spread = 0.13
+stiffness = 0.89
+capacity = 0.73
+
+[palette]
+earth = "#563831"
+clay = "#964C34"
+oxide = "#AD5F42"
+sienna = "#BD7953"
+ochre = "#CE9154"
+ash = "#8E7768"
+bone = "#D6BFA2"
+chalk = "#E6D9BF"
+smoke = "#B5A999"
+lichen = "#929280"
+lagoon = "#466C66"
+pine = "#2A4946"
+petrol = "#1B3A40"
+mineral = "#5A8781"
+slate = "#46555E"
+foam = "#89A499"
+olive = "#686728"
+moss = "#414B2E"
+sulphur = "#D4B84D"

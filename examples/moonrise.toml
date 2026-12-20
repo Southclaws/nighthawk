@@ -1,0 +1,75 @@
+# Moonrise, same pigment slots
+[canvas]
+width = 1024
+height = 1024
+ground = "#081329"
+grain = 0.43
+
+[medium]
+wetness = 0.78
+thickness = 0.72
+pickup = 0.32
+viscosity = 0.74
+drying_distance = 950
+coagulation = 0.68
+
+[palette]
+ink = "#050E23"
+fir = "#0B2546"
+jade = "#135D79"
+sage = "#58A6B1"
+umber = "#102047"
+cedar = "#253670"
+bark = "#23518A"
+ochre = "#136E91"
+gold = "#58CAB8"
+light = "#D7FFE7"
+ember = "#2256A0"
+rose = "#4565A0"
+mist = "#323963"
+dusk = "#101C44"
+
+[brushes.block]
+clumping = 0.36
+wobble = 0.32
+width = 186
+bristles = 462
+spread = 0.07
+stiffness = 0.78
+capacity = 1.0
+
+[brushes.flat]
+clumping = 0.64
+wobble = 0.65
+width = 68
+bristles = 143
+spread = 0.13
+stiffness = 0.55
+capacity = 0.84
+
+[brushes.rake]
+clumping = 0.79
+wobble = 0.63
+width = 42
+bristles = 32
+spread = 0.3
+stiffness = 0.8
+capacity = 0.55
+
+[brushes.filbert]
+clumping = 0.55
+wobble = 0.88
+width = 23
+bristles = 52
+spread = 0.15
+stiffness = 0.38
+capacity = 0.64
+
+[brushes.liner]
+clumping = 0.35
+wobble = 0.6
+width = 7
+bristles = 16
+spread = 0.1
+stiffness = 0.5
+capacity = 0.7
