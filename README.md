@@ -8,7 +8,7 @@ Paint textures from a text file. Choose the brushes, pigments and paint behaviou
 
 ## Make your first texture
 
-Download and extract the archive for your machine. The CLI runs locally on the CPU. Each archive includes the example paintings as editable scripts, the brushes and palettes, and the manual. The bundled [Mixbox pigment engine](#releases-and-attribution) is for **non-commercial use**.
+Download and extract the archive for your machine. The CLI runs locally on the CPU. Each archive includes the example paintings as editable scripts, the brushes and palettes, and the manual. The bundled [Mixbox pigment engine](#dependency-licenses) is for **non-commercial use**.
 
 | Platform | Choose the archive ending in |
 | --- | --- |
@@ -192,8 +192,14 @@ The CPU renderer samples curved paths at subpixel intervals. Each bristle carrie
 
 By default, colour is an unlit RGB PNG. The optional `--lit` preview shades accumulated paint and wet highlights separately. Optional height is a compressed 8-bit grayscale measure of deposited paint, with black for untouched pixels. It is a relative artistic control, without physical units. The model approximates oil paint. It has no fluid solver or wall-clock evaporation. A 1024² canvas uses about 60 MiB for its pixel state. The limit is 16 megapixels. The parser also bounds nested repeats and estimated rendering work.
 
-## Releases and attribution
+## Releases
 
 Run `cargo test --release --locked` for the CLI behaviour tests. To publish, update the package version in Cargo.toml and Cargo.lock, then push a matching tag such as `v1.0` for `1.0.0`. The [release workflow](.github/workflows/release.yml) tests each native build, renders a painting from the packaged examples and publishes archives with SHA-256 checksums.
 
-Nighthawk includes the unmodified [Mixbox 2.0 Rust crate](https://github.com/scrtwpns/mixbox) by Sarka Sochorova and Ondrej Jamriska, © 2022 Secret Weapons. Mixbox is licensed under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See `THIRD-PARTY-NOTICES.txt` inside each release archive.
+## Dependency licenses
+
+Nighthawk includes the unmodified [Mixbox 2.0 Rust crate](https://github.com/scrtwpns/mixbox) by Sarka Sochorova and Ondrej Jamriska, © 2022 Secret Weapons. Mixbox is licensed under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Use these builds for non-commercial purposes. For commercial licensing, contact [Secret Weapons](mailto:mixbox@scrtwpns.com). See the [full Mixbox license](LICENSES/Mixbox-2.0.0.txt) from [upstream](https://github.com/scrtwpns/mixbox/blob/a1bdb75a668f638ba066aa74bfd32809ed7fef45/LICENSE).
+
+Each platform archive includes `THIRD-PARTY-NOTICES.txt` with the Cargo dependency notices for that build. The [v1.0 notices bundle](https://github.com/Southclaws/nighthawk/releases/download/v1.0/nighthawk-v1.0-notices.zip) also includes the Rust standard library notices and the full Mixbox license. The release workflow includes these files under `LICENSES/` in subsequent builds.
+
+These licenses apply to their respective dependencies only.
