@@ -17,6 +17,7 @@ With an existing project, skip init. Use -c PATH for the artist's TOML.
 Edit .nh strokes to change the painting. Keep the config fixed unless asked.
 
 New scripts start with 'nighthawk 1.1' before seed for stable brushwork.
+Use 'nighthawk 1.1.1' to require support for mix pick and fade pick.
 Keep existing headers unchanged. Try 'nighthawk who study.nh 512 300'.
 Offline manual (works without files)
   nighthawk guide             Full workflow and reference

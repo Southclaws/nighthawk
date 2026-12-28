@@ -162,6 +162,47 @@ enum BrushState {
     Soften,
 }
 
+fn version_numbers(version: &str) -> Result<[u64; 3]> {
+    let parts: Vec<_> = version.splitn(4, '.').collect();
+    ensure!(
+        (2..=3).contains(&parts.len()),
+        "expected MAJOR.MINOR[.PATCH]"
+    );
+    let mut numbers = [0; 3];
+    for (number, part) in numbers.iter_mut().zip(parts) {
+        ensure!(
+            !part.is_empty() && part.bytes().all(|c| c.is_ascii_digit()),
+            "expected MAJOR.MINOR[.PATCH]"
+        );
+        ensure!(
+            part == "0" || !part.starts_with('0'),
+            "unexpected leading zero"
+        );
+        *number = part.parse()?;
+    }
+    Ok(numbers)
+}
+
+fn stable_randomness(version: &str) -> Result<bool> {
+    let required = version_numbers(version)?;
+    // Preview builds implement the script features of their target patch.
+    let build = env!("CARGO_PKG_VERSION");
+    let current = [
+        env!("CARGO_PKG_VERSION_MAJOR").parse()?,
+        env!("CARGO_PKG_VERSION_MINOR").parse()?,
+        env!("CARGO_PKG_VERSION_PATCH").parse()?,
+    ];
+    ensure!(
+        required <= current,
+        "this painting needs Nighthawk {version} or newer (running {build})"
+    );
+    match required {
+        [1, 0, _] => Ok(false),
+        [1, 1, _] => Ok(true),
+        _ => bail!("unsupported script version {version}"),
+    }
+}
+
 impl Program {
     pub fn parse(config: &Config, source: &str) -> Result<Self> {
         let mut lines = source
@@ -177,13 +218,8 @@ impl Program {
         if let Some((line, tokens)) = lines.peek()
             && let ["nighthawk", version] = tokens.as_slice()
         {
-            stable = match *version {
-                "1.1" => true,
-                "1.0" => false,
-                _ => bail!(
-                    "line {line}: unsupported script version {version}, this build supports 1.0 and 1.1"
-                ),
-            };
+            stable = stable_randomness(version)
+                .with_context(|| format!("line {line}: nighthawk {version}"))?;
             lines.next();
         }
         let mut seed = 0;
@@ -391,6 +427,29 @@ impl Compiler<'_> {
         })
     }
 
+    // Choose once per expanded command, sharing pigment and material across bristles.
+    fn pick(&mut self, frame: Frame, tokens: &[&str], names: &[&str]) -> Result<Ink> {
+        let list = names.join(" ");
+        let choices = list
+            .strip_prefix("pick(")
+            .and_then(|s| s.strip_suffix(')'))
+            .context("expected pick(NAME NAME ...)")?;
+        ensure!(
+            !choices.contains(','),
+            "separate pigment names with spaces instead of commas, e.g. pick(red green)"
+        );
+        let mut pigments = choices
+            .split_whitespace()
+            .map(|name| self.ink(name))
+            .collect::<Result<Vec<_>>>()?;
+        ensure!(!pigments.is_empty(), "pick needs pigment names");
+        let index = match self.chance(frame, tokens) {
+            Some(s) => ChaCha8Rng::seed_from_u64(s).random_range(0..pigments.len()),
+            None => self.rng.random_range(0..pigments.len()),
+        };
+        Ok(pigments.swap_remove(index))
+    }
+
     fn instruction(&mut self, tokens: &[&str], frame: Frame) -> Result<Option<Op>> {
         let op = match tokens {
             ["brush", name, args @ ..] => {
@@ -431,34 +490,21 @@ impl Compiler<'_> {
                 );
                 Op::Glaze(unit("glaze", number(amount)?)?)
             }
-            ["load", choices @ .., n]
-                if choices.first().is_some_and(|t| t.starts_with("pick(")) =>
-            {
+            ["load" | "fade" | "mix", names @ .., n] => {
                 ensure!(self.brush.is_some(), "select a brush first");
-                let list = choices.join(" ");
-                let list = list
-                    .strip_prefix("pick(")
-                    .unwrap()
-                    .strip_suffix(')')
-                    .context("expected pick(NAME NAME ...)")?;
-                let pigments = list
-                    .split_whitespace()
-                    .map(|name| self.ink(name))
-                    .collect::<Result<Vec<_>>>()?;
-                ensure!(!pigments.is_empty(), "pick needs pigment names");
-                let index = match self.chance(frame, tokens) {
-                    Some(s) => ChaCha8Rng::seed_from_u64(s).random_range(0..pigments.len()),
-                    None => self.rng.random_range(0..pigments.len()),
+                if n.ends_with(')') && tokens[1].starts_with("pick(") {
+                    match tokens[0] {
+                        "load" => bail!("missing load amount after pick(...) (0..1)"),
+                        "fade" => bail!("missing fade distance after pick(...) (positive pixels)"),
+                        _ => bail!("missing mix fraction after pick(...) (0..1)"),
+                    }
+                }
+
+                let ink = match names {
+                    [first, ..] if first.starts_with("pick(") => self.pick(frame, tokens, names)?,
+                    [name] => self.ink(name)?,
+                    _ => bail!("expected {} PIGMENT NUMBER", tokens[0]),
                 };
-                self.state = BrushState::Loaded;
-                Op::Load(
-                    pigments.into_iter().nth(index).unwrap(),
-                    unit("load", number(n)?)?,
-                )
-            }
-            ["load" | "mix" | "fade", name, n] => {
-                ensure!(self.brush.is_some(), "select a brush first");
-                let ink = self.ink(name)?;
                 let amount = number(n)?;
                 match tokens[0] {
                     "load" => {

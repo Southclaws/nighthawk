@@ -54,7 +54,7 @@ One pass writes colour, the physical brush relief and three 16-bit maps in `maps
 **Start new scripts with `nighthawk 1.1` above the seed.** Each mark gets its own random variation. An unrelated stroke no longer reshuffles the painting. Wet pickup, brush depletion and the order of identical instructions still matter. Unversioned files and `nighthawk 1.0` retain the original random sequence. Adding the header to existing art changes the result.
 
 - Use `glaze 0.2` after a full load for a translucent shadow. Use `line` for cracks, `dot` for pits, and `stroke closed` for loops.
-- Put a reusable detail in a `define` block and place it by name. Try `load pick(sea deep salt) 1` to vary colour in a repeat. See the [stroke guide](docs/strokes.md).
+- Put a reusable detail in a `define` block and place it by name. Try `load pick(sea deep salt) 1` to vary colour in a repeat. Use the header `nighthawk 1.1.1` to require the new selectors and retain 1.1 randomness. Try `mix pick(umber mist) 0.2` for a subtle tint and `fade pick(bronze honey) 190` to vary the destination. Each command independently chooses one pigment and its material values per pass. See the [stroke guide](docs/strokes.md).
 - Trace a mark with `who`, isolate it with `render --until LINE --crop X Y W H`, draft with `--scale 0.5`, then repaint at `--scale 2`. [Export guide](docs/materials.md).
 
 ## Hand the executable to an agent

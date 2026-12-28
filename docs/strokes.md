@@ -31,6 +31,13 @@ nighthawk 1.0, a script uses the original shared random sequence. Adding
 the header to an old painting changes its brushwork. Compare a copy first.
 Both modes accept the new tools in this build.
 
+    nighthawk 1.1.1
+Include a patch number to request a minimum build. For example, use 1.1.1
+for mix pick or fade pick. It gives exactly the same random sequence as
+1.1. Builds from 1.1.1 onward report the required and running versions
+when a script asks for a newer build. Older releases reject three-part
+headers as unsupported. Preview builds accept their target patch.
+
 In 1.1 each mark gets randomness from its tokens, seed, enclosing repeats
 and group calls. Whitespace, comments, palette RGB values and unrelated
 marks leave its random choices alone. Identical instructions in one scope
@@ -55,6 +62,10 @@ and cancels any fade. Load 1 for body, about 0.3 for broken coverage. Each
 bristle depletes and can carry colour from wet paint. After brush, choose
 load, smudge or soften before the first stroke. Inside a repeat, try
 load pick(petrol lagoon lagoon) 1 for twice the chance of lagoon.
+
+Separate names with spaces. Each pick chooses one pigment and its material
+values for the entire brush. In 1.1 mode, load, mix and fade make independent
+seeded choices. Put the instruction inside a repeat to pick on each pass.
 
     glaze STRENGTH
 After loading, limit opacity per pixel for each stroke. A retraced path
@@ -89,11 +100,14 @@ acts on the whole painting. For a chipped plate with a thin shadow try
     clip off
 
     mix PIGMENT FRACTION
+    mix pick(NAME NAME ...) FRACTION
 Blend the given fraction into each bristle using Mixbox. 0.25 adds one part
 new colour to three parts current colour. Preserves remaining quantity
-and any ongoing fade. Requires a loaded brush.
+and any ongoing fade. Requires a loaded brush. From 1.1.1, try
+mix pick(ochre mineral) 0.2 to vary the tint while keeping the same base.
 
     fade PIGMENT DISTANCE
+    fade pick(NAME NAME ...) DISTANCE
 Gradually mix the loaded bristles toward a palette pigment over a positive
 distance in pixels. For example, load petrol 1 then fade foam 400 for a
 pale tail. Each tip advances while on the canvas. A lifted brush pauses
@@ -102,6 +116,19 @@ across strokes until the distance runs out. A new fade starts from the
 current mixture. It adds no paint and does not restore flow. A short
 drying_distance or low capacity may stop the mark before it reaches the
 target. Wet pickup can still change the colour along the way.
+
+From 1.1.1, fade pick(lagoon foam foam) 400 chooses one target for the
+whole fade, even across strokes. This example uses the init palette.
+
+    nighthawk 1.1.1
+    seed 42
+    brush broad width 100
+    repeat 8 offset 0 120 {
+        load pick(petrol pine) 1
+        mix pick(ochre mineral) 0.2
+        fade pick(lagoon foam foam) 400
+        stroke 80 80 -> 920 80
+    }
 
     smudge
 Clean the selected brush and switch to moving wet paint. Use ordinary

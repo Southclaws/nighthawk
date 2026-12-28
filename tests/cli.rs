@@ -421,6 +421,144 @@ repeat 2 offset 52 0 scatter 4 2 {{
 }
 
 #[test]
+fn each_fade_chooses_one_target_with_its_material_and_keeps_it_between_strokes() {
+    let source = "nighthawk 1.1
+seed 71
+brush pen width 5
+repeat 12 offset 0 8 {
+    load blue 1
+    fade pick(yellow black) 40
+    line 2 4 1 -> 81 4 1
+    line 90 4 1 -> 158 4 1
+}";
+    let config = format!("{CONFIG}\n[material.metal]\nyellow = 1");
+    let dir = project(source, &config);
+    let root = dir.path();
+    succeed(root, &["render", "study.nh", "--material", "maps"]);
+    let colour = image::open(root.join("painting.png")).unwrap().into_rgb8();
+    let metal = image::open(root.join("maps/metal.png"))
+        .unwrap()
+        .into_luma16();
+    let mut yellow = 0;
+    for y in (4..96).step_by(8) {
+        let [r, g, b] = colour.get_pixel(7, y).0;
+        assert!(b > r && b > g);
+        let is_yellow = colour.get_pixel(67, y)[0] > 200;
+        yellow += usize::from(is_yellow);
+        for x in [67, 110, 140] {
+            let [r, g, b] = colour.get_pixel(x, y).0;
+            let value = metal.get_pixel(x, y)[0];
+            if is_yellow {
+                assert!(r > 220 && g > 180 && b < 40 && value > 60000);
+            } else {
+                assert!(r < 30 && g < 30 && b < 30 && value < 5000);
+            }
+        }
+    }
+    assert!(yellow > 0 && yellow < 12);
+    let edited = source.replace(
+        "brush pen width 5",
+        "brush pen width 5\nload pick(black blue) 1",
+    );
+    assert_eq!(colour, run(&edited, &config).0);
+}
+
+#[test]
+fn mix_picks_one_pigment_per_pass_and_blends_its_material_by_the_same_fraction() {
+    let source = "nighthawk 1.1.1
+seed 17
+brush pen width 5
+repeat 12 offset 0 8 {
+    load blue 1
+    mix pick(yellow black) 0.5
+    glaze 1
+    line 2 4 1 -> 158 4 1
+}";
+    let config = format!("{CONFIG}\n[material.metal]\nyellow = 1");
+    let dir = project(source, &config);
+    let root = dir.path();
+    succeed(root, &["render", "study.nh", "--material", "maps"]);
+    let colour = image::open(root.join("painting.png")).unwrap().into_rgb8();
+    let metal = image::open(root.join("maps/metal.png"))
+        .unwrap()
+        .into_luma16();
+
+    let mut greens = 0;
+    for y in (4..96).step_by(8) {
+        let [r, g, b] = colour.get_pixel(20, y).0;
+        let green = g > r && g > b;
+        greens += usize::from(green);
+        for x in [20, 80, 140] {
+            let expected = if green { 32768 } else { 0 };
+            assert!(metal.get_pixel(x, y)[0].abs_diff(expected) <= 1);
+        }
+    }
+    assert!(greens > 0 && greens < 12);
+}
+
+#[test]
+fn patch_headers_preserve_each_random_sequence_and_reject_future_versions_early() {
+    let paint = |version: &str| {
+        run(
+            &format!(
+                "nighthawk {version}\nseed 43\nbrush pen\nrepeat 8 scatter 15 10 {{\nload pick(blue yellow) 1\nline 20 20 -> 100 60\n}}"
+            ),
+            CONFIG,
+        )
+    };
+    assert_eq!(paint("1.0.0"), paint("1.0"));
+    assert_eq!(paint("1.1.1"), paint("1.1"));
+
+    let dir = project("# note\nnighthawk 1.1.999999\nunknown command", CONFIG);
+    let result = invoke(dir.path(), &["check", "study.nh"]);
+    assert!(!result.status.success());
+    let error = String::from_utf8_lossy(&result.stderr);
+    assert!(
+        error.contains("line 2") && error.contains("1.1.999999 or newer"),
+        "{error}"
+    );
+}
+
+#[test]
+fn pick_reports_the_missing_argument_or_wrong_separator_on_the_offending_line() {
+    for (command, hint) in [
+        ("mix pick(blue, yellow) 0.2", "spaces"),
+        ("load pick(blue,yellow) 1", "spaces"),
+        ("fade pick(blue yellow)", "distance"),
+        ("load pick(blue)", "amount"),
+        ("mix pick(blue yellow)", "fraction"),
+        ("mix pick(blue unknown) 0.25", "unknown pigment"),
+    ] {
+        let source = format!("brush pen\nload blue 1\n{command}\ndot 20 20");
+        let dir = project(&source, CONFIG);
+        let result = invoke(dir.path(), &["check", "study.nh"]);
+        assert!(!result.status.success(), "{command}");
+        let error = String::from_utf8_lossy(&result.stderr);
+        assert!(error.contains("line 3") && error.contains(hint), "{error}");
+    }
+}
+
+#[test]
+fn fade_checks_every_candidate_and_requires_a_loaded_brush_and_positive_distance() {
+    for command in [
+        "load blue 1\nfade pick(yellow missing) 70",
+        "load blue 1\nfade pick() 70",
+        "load blue 1\nfade pick(blue yellow 70",
+        "load blue 1\nfade pick(black yellow) 0",
+        "fade pick(blue black) 70",
+    ] {
+        let source = format!("nighthawk 1.1\nbrush pen\n{command}\nline 2 4 -> 156 4");
+        let dir = project(&source, CONFIG);
+        let result = invoke(dir.path(), &["check", "study.nh"]);
+        assert!(!result.status.success(), "{command}");
+        let error = String::from_utf8_lossy(&result.stderr);
+        if command.contains("missing") {
+            assert!(error.contains("missing") && error.contains("line 4"));
+        }
+    }
+}
+
+#[test]
 fn glaze_limits_coverage_per_stroke_and_a_new_load_restores_body() {
     let (img, h) = run(
         "brush pen
