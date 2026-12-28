@@ -1,4 +1,5 @@
 mod brush;
+mod clip;
 mod config;
 mod learn;
 mod paint;
@@ -22,7 +23,7 @@ use std::{
     after_help = learn::START
 )]
 struct Cli {
-    /// Art direction for inspect, swatches, check and render [default: ./nighthawk.toml]
+    /// Art direction for inspect, swatches, check, who and render [default: ./nighthawk.toml]
     #[arg(short, long, global = true, value_name = "PATH")]
     config: Option<PathBuf>,
     #[command(subcommand)]
@@ -67,24 +68,13 @@ enum Command {
     },
     /// Paint a .nh file (or - for stdin) to PNG
     #[command(after_help = learn::RENDER)]
-    Render {
+    Render(Box<Render>),
+    /// Trace which strokes touched X Y on the original canvas, before export masking
+    Who {
         /// Path to a .nh script or - for stdin
         input: PathBuf,
-        /// Unlit material colour PNG
-        #[arg(short, long, default_value = "painting.png")]
-        output: PathBuf,
-        /// Also export the accumulated paint relief as a grayscale PNG
-        #[arg(long)]
-        height: Option<PathBuf>,
-        /// Preview the surface under light from the upper left
-        #[arg(long)]
-        lit: Option<PathBuf>,
-        /// Full-canvas UV mask PNG. White keeps, black hides, gray scales alpha and height
-        #[arg(long)]
-        mask: Option<PathBuf>,
-        /// Downsample the finished painting to this maximum edge length
-        #[arg(long,value_parser=clap::value_parser!(u32).range(1..))]
-        size: Option<u32>,
+        x: u32,
+        y: u32,
     },
     /// Render the palette, pigment mixes and brush samples
     #[command(
@@ -95,6 +85,152 @@ enum Command {
         #[arg(short, long, default_value = "swatches.png")]
         output: PathBuf,
     },
+}
+
+#[derive(clap::Args)]
+struct Render {
+    /// Path to a .nh script or - for stdin
+    input: PathBuf,
+    /// Unlit material colour PNG
+    #[arg(short, long, default_value = "painting.png")]
+    output: PathBuf,
+    /// Also export the accumulated paint relief as a grayscale PNG
+    #[arg(long)]
+    height: Option<PathBuf>,
+    /// Preview the surface under light from the upper left
+    #[arg(long)]
+    lit: Option<PathBuf>,
+    /// Full-canvas UV mask PNG. White keeps, black hides, gray scales alpha, height and maps
+    #[arg(long)]
+    mask: Option<PathBuf>,
+    /// Downsample the finished painting to this maximum edge length
+    #[arg(long,value_parser=clap::value_parser!(u32).range(1..))]
+    size: Option<u32>,
+    /// Write one 16-bit PNG per [material.NAME] table alongside the colour pass
+    #[arg(long, value_name = "DIR")]
+    material: Option<PathBuf>,
+    /// Repaint at this resolution multiplier (0.25 to 4)
+    #[arg(long, default_value_t = 1.)]
+    scale: f32,
+    /// Stop after this source line (inclusive, first traversal). Validates the whole file
+    #[arg(long, value_parser=clap::value_parser!(usize))]
+    until: Option<usize>,
+    /// Export a rectangle in scaled pixels before --size
+    #[arg(long, value_names=["X","Y","WIDTH","HEIGHT"], num_args=4)]
+    crop: Vec<u32>,
+}
+
+impl Render {
+    fn run(&self, mut c: Config) -> Result<()> {
+        ensure!(
+            (0.25..=4.).contains(&self.scale),
+            "scale must be in 0.25..4"
+        );
+        let mut p = read(&c, &self.input)?;
+        if let Some(limit) = self.until {
+            ensure!(limit > 0, "line numbers start at 1");
+            if let Some(end) = p
+                .ops
+                .iter()
+                .position(|(loc, _)| loc.call.unwrap_or(loc.line) > limit)
+            {
+                p.ops.truncate(end);
+            }
+        }
+
+        let mut mask = self
+            .mask
+            .as_deref()
+            .map(|path| read_mask(&c, path))
+            .transpose()?;
+        if self.scale != 1. {
+            let scaled = |n: u32| (n as f32 * self.scale).round().max(1.) as u32;
+            c.canvas.width = scaled(c.canvas.width);
+            c.canvas.height = scaled(c.canvas.height);
+            config::dimensions(c.canvas.width, c.canvas.height)?;
+            c.medium.drying_distance *= self.scale;
+            p.scale(self.scale);
+            mask = mask.map(|m| {
+                image::imageops::resize(
+                    &m,
+                    c.canvas.width,
+                    c.canvas.height,
+                    image::imageops::FilterType::Triangle,
+                )
+            });
+        }
+        if let &[x, y, w, h] = self.crop.as_slice() {
+            ensure!(
+                w > 0
+                    && h > 0
+                    && x.saturating_add(w) <= c.canvas.width
+                    && y.saturating_add(h) <= c.canvas.height,
+                "crop must fit the scaled canvas"
+            );
+        }
+        let mut maps = vec![];
+        if let Some(dir) = &self.material {
+            ensure!(
+                !c.material.is_empty(),
+                "add [material.NAME] tables to the config (see nighthawk guide config)"
+            );
+            fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
+            for name in c.material.keys() {
+                maps.push(dir.join(format!("{name}.png")));
+            }
+        }
+        let mut paths = std::collections::HashSet::new();
+        for path in self
+            .mask
+            .iter()
+            .chain([&self.output])
+            .chain(&self.height)
+            .chain(&self.lit)
+            .chain(&maps)
+        {
+            let absolute = std::path::absolute(path)?;
+            let canonical = match absolute.canonicalize() {
+                Ok(resolved) => resolved,
+                Err(_) => absolute
+                    .parent()
+                    .context("invalid output path")?
+                    .canonicalize()
+                    .with_context(|| path.display().to_string())?
+                    .join(absolute.file_name().context("missing filename")?),
+            };
+            ensure!(
+                paths.insert(canonical.to_string_lossy().to_lowercase()),
+                "choose distinct paths for mask and outputs, collision at {}",
+                path.display()
+            );
+        }
+        if maps.is_empty() {
+            self.paint::<0>(&c, &p, mask.as_ref(), &maps)
+        } else {
+            self.paint::<{ config::CHANNELS }>(&c, &p, mask.as_ref(), &maps)
+        }
+    }
+
+    fn paint<const N: usize>(
+        &self,
+        c: &Config,
+        p: &Program,
+        mask: Option<&image::GrayImage>,
+        maps: &[PathBuf],
+    ) -> Result<()> {
+        let canvas = Painting::<N>::render(c, p, self.scale, None);
+        save(canvas.albedo(), &self.output, self.size, mask, &self.crop)?;
+        if let Some(path) = &self.height {
+            save(canvas.relief(), path, self.size, mask, &self.crop)?;
+        }
+        if let Some(path) = &self.lit {
+            save(canvas.lit(), path, self.size, mask, &self.crop)?;
+        }
+        for (i, path) in maps.iter().enumerate() {
+            save(canvas.channel(i), path, self.size, mask, &self.crop)?;
+        }
+        Ok(())
+    }
 }
 
 fn read(c: &Config, path: &Path) -> Result<Program> {
@@ -136,10 +272,15 @@ fn save(
     path: &Path,
     size: Option<u32>,
     mask: Option<&image::GrayImage>,
+    crop: &[u32],
 ) -> Result<()> {
     let mut image = image.into();
     if let Some(mask) = mask {
-        if let Some(height) = image.as_mut_luma8() {
+        if let Some(values) = image.as_mut_luma16() {
+            for (v, m) in values.iter_mut().zip(mask.iter()) {
+                *v = ((u32::from(*v) * u32::from(*m) + 127) / 255) as u16;
+            }
+        } else if let Some(height) = image.as_mut_luma8() {
             for (h, m) in height.iter_mut().zip(mask.iter()) {
                 *h = ((u16::from(*h) * u16::from(*m) + 127) / 255) as u8;
             }
@@ -152,6 +293,9 @@ fn save(
         }
     }
 
+    if let &[x, y, width, height] = crop {
+        image = image.crop_imm(x, y, width, height);
+    }
     if let Some(edge) = size
         && edge < image.width().max(image.height())
     {
@@ -206,51 +350,35 @@ fn main() -> Result<()> {
                 "OK · {} strokes · seed {}",
                 p.ops
                     .iter()
-                    .filter(|o| matches!(o, script::Op::Stroke(_)))
+                    .filter(|(_, o)| matches!(o, script::Op::Stroke(_)))
                     .count(),
                 p.seed
             );
         }
-        Command::Render {
-            input,
-            output,
-            height,
-            lit,
-            mask,
-            size,
-        } => {
-            ensure!(
-                height.as_ref() != Some(&output)
-                    && lit.as_ref() != Some(&output)
-                    && (lit.is_none() || lit != height),
-                "choose distinct paths for colour, height and lit preview"
-            );
-
-            if let Some(path) = &mask {
-                ensure!(
-                    path != &output && Some(path) != height.as_ref() && Some(path) != lit.as_ref(),
-                    "mask must be separate from output paths"
-                );
-            }
-
+        Command::Render(args) => args.run(config()?)?,
+        Command::Who { input, x, y } => {
             let c = config()?;
-            let mask = mask
-                .as_deref()
-                .map(|path| read_mask(&c, path))
-                .transpose()?;
+            ensure!(
+                x < c.canvas.width && y < c.canvas.height,
+                "point outside canvas"
+            );
             let p = read(&c, &input)?;
-            let canvas = Painting::render(&c, &p);
-            save(canvas.albedo(), &output, size, mask.as_ref())?;
-
-            if let Some(path) = height {
-                save(canvas.relief(), &path, size, mask.as_ref())?;
+            let index = (y * c.canvas.width + x) as usize;
+            let painting = Painting::<0>::render(&c, &p, 1., Some(index));
+            if painting.history.is_empty() {
+                println!("ground");
             }
-
-            if let Some(path) = lit {
-                save(canvas.lit(), &path, size, mask.as_ref())?;
+            for (loc, ordinal) in painting.history {
+                print!("line {} · stroke {ordinal}", loc.line);
+                if let Some(call) = loc.call {
+                    print!(" · called on line {call}");
+                }
+                println!();
             }
         }
-        Command::Swatches { output } => save(swatches::sheet(config()?)?, &output, None, None)?,
+        Command::Swatches { output } => {
+            save(swatches::sheet(config()?)?, &output, None, None, &[])?
+        }
     }
     Ok(())
 }

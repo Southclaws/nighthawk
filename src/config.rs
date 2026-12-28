@@ -9,7 +9,11 @@ pub struct Config {
     pub medium: Medium,
     pub palette: BTreeMap<String, String>,
     pub brushes: BTreeMap<String, Brush>,
+    #[serde(default)]
+    pub material: BTreeMap<String, BTreeMap<String, f32>>,
 }
+
+pub const CHANNELS: usize = 6;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -74,6 +78,14 @@ pub fn dimensions(w: u32, h: u32) -> Result<()> {
 }
 
 impl Config {
+    pub fn channels(&self, pigment: &str) -> [f32; CHANNELS] {
+        let mut out = [0.; CHANNELS];
+        for (o, channel) in out.iter_mut().zip(self.material.values()) {
+            *o = channel.get(pigment).copied().unwrap_or(0.);
+        }
+        out
+    }
+
     pub fn parse(input: &str) -> Result<Self> {
         let c: Self = toml::from_str(input)?;
         dimensions(c.canvas.width, c.canvas.height)?;
@@ -93,7 +105,12 @@ impl Config {
             !c.palette.is_empty() && !c.brushes.is_empty(),
             "provide pigments and brushes"
         );
-        for name in c.palette.keys().chain(c.brushes.keys()) {
+        for name in c
+            .palette
+            .keys()
+            .chain(c.brushes.keys())
+            .chain(c.material.keys())
+        {
             ensure!(
                 !name.is_empty()
                     && name
@@ -101,6 +118,26 @@ impl Config {
                         .all(|x| x.is_ascii_alphanumeric() || x == '_' || x == '-'),
                 "invalid name: {name}"
             );
+        }
+
+        ensure!(
+            c.material.len() <= CHANNELS,
+            "at most {CHANNELS} material channels"
+        );
+        let mut filenames = std::collections::BTreeSet::new();
+        for (channel, values) in &c.material {
+            let key = channel.to_ascii_lowercase();
+            ensure!(
+                filenames.insert(key) && channel.len() <= 128,
+                "invalid or duplicate channel filename: {channel}"
+            );
+            for (name, v) in values {
+                ensure!(
+                    name == "ground" || c.palette.contains_key(name),
+                    "material.{channel}: unknown pigment '{name}'"
+                );
+                unit(name, *v).with_context(|| format!("material.{channel}"))?;
+            }
         }
 
         for (name, hex) in &c.palette {

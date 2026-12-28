@@ -115,7 +115,7 @@ pub fn sheet(mut c: Config) -> Result<RgbImage> {
         ];
         for (j, script) in strips.iter().enumerate() {
             let p = Program::parse(&c, &format!("brush {name}\n{script}"))?;
-            let strip = Painting::render(&c, &p).albedo();
+            let strip = Painting::<0>::render(&c, &p, 1., None).albedo();
             imageops::replace(&mut out, &strip, (left + j as u32 * w).into(), start.into());
         }
         start += row;

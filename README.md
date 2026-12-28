@@ -38,6 +38,25 @@ Use the colour and height maps in a material. The preview lets you inspect the b
 
 To use `nighthawk` from other directories, put the executable on your PATH. Then run `nighthawk init study` to create a fresh canvas and a matching script.
 
+## New in 1.1 · Meridian
+
+![Painted brass compass rose in a worn blue-green plate](renders/meridian.png)
+
+[Meridian](examples/meridian.nh) starts with a chipped octagonal `clip`. Broad pulls of honey and bronze fill the folded points. A single `repeat 64 turn 5.625 about 384 384` draws the scale. Follow the rim clockwise from the top to see where `soften` blurs the dry tick marks. The [palette](examples/meridian.toml) also gives each pigment a height, roughness and metal value.
+
+```sh
+./nighthawk render examples/meridian.nh -c examples/meridian.toml -o compass.png --material maps --height relief.png
+./nighthawk who examples/meridian.nh -c examples/meridian.toml 384 384
+```
+
+One pass writes colour, the physical brush relief and three 16-bit maps in `maps/`. The dark incisions sit low in `maps/height.png`, even where the brush left a ridge in `relief.png`. Use the maps as linear data. [Configure up to six channels](docs/config.md#optional-material-channels) for your own materials.
+
+**Start new scripts with `nighthawk 1.1` above the seed.** Each mark gets its own random variation. An unrelated stroke no longer reshuffles the painting. Wet pickup, brush depletion and the order of identical instructions still matter. Unversioned files and `nighthawk 1.0` retain the original random sequence. Adding the header to existing art changes the result.
+
+- Use `glaze 0.2` after a full load for a translucent shadow. Use `line` for cracks, `dot` for pits, and `stroke closed` for loops.
+- Put a reusable detail in a `define` block and place it by name. Try `load pick(sea deep salt) 1` to vary colour in a repeat. See the [stroke guide](docs/strokes.md).
+- Trace a mark with `who`, isolate it with `render --until LINE --crop X Y W H`, draft with `--scale 0.5`, then repaint at `--scale 2`. [Export guide](docs/materials.md).
+
 ## Hand the executable to an agent
 
 Start with `nighthawk --help`. The executable includes an [offline workflow](docs/materials.md), [stroke reference](docs/strokes.md), [config reference](docs/config.md), starter painting and [Codex skill](.agents/skills/nighthawk/SKILL.md). None of the learning commands needs a checkout or a config.
@@ -57,7 +76,7 @@ nighthawk check -c palette.toml first.nh
 nighthawk render -c palette.toml first.nh -o first.png --lit preview.png
 ```
 
-Without a palette, run `nighthawk init study` to create `study/nighthawk.toml` and `study/study.nh`. Run the painting commands from that folder. The initial pair is the Deep study.
+Without a palette, run `nighthawk init study` to create `study/nighthawk.toml` and `study/study.nh`. Run the painting commands from that folder. The initial pair uses Deep with the 1.1 random sequence.
 
 For Codex, the local skill lives in this project. In another project run `nighthawk skill` to review the instructions and `nighthawk skill --install` from the project root to create `.agents/skills/nighthawk/SKILL.md`. Invoke it with `$nighthawk`. Both setup commands preserve existing files. The agent still needs access to the executable.
 
@@ -190,16 +209,16 @@ Wrapping works at the bristle level. Consider drawing order across the seam, esp
 
 The CPU renderer samples curved paths at subpixel intervals. Each bristle carries its own load and pigment mixture. Pressure changes contact and spread, and the grain breaks up the mark. A pixel has a dry background and a wet film. Wet paint mixes in Mixbox pigment space and transfers onto passing bristles. Drying preserves the visible colour while making the underlying layer less available for mixing.
 
-By default, colour is an unlit RGB PNG. The optional `--lit` preview shades accumulated paint and wet highlights separately. Optional height is a compressed 8-bit grayscale measure of deposited paint, with black for untouched pixels. It is a relative artistic control, without physical units. The model approximates oil paint. It has no fluid solver or wall-clock evaporation. A 1024² canvas uses about 60 MiB for its pixel state. The limit is 16 megapixels. The parser also bounds nested repeats and estimated rendering work.
+By default, colour is an unlit RGB PNG. The optional `--lit` preview shades accumulated paint and wet highlights separately. Optional height is a compressed 8-bit grayscale measure of deposited paint, with black for untouched pixels. It is a relative artistic control, without physical units. The model approximates oil paint. It has no fluid solver or wall-clock evaporation. A 1024² canvas uses about 72 MiB for pixel state, or 120 MiB with material channels. The limit is 16 megapixels. The parser also bounds nested repeats and estimated rendering work.
 
 ## Releases
 
-Run `cargo test --release --locked` for the CLI behaviour tests. To publish, update the package version in Cargo.toml and Cargo.lock, then push a matching tag such as `v1.0` for `1.0.0`. The [release workflow](.github/workflows/release.yml) tests each native build, renders a painting from the packaged examples and publishes archives with SHA-256 checksums.
+Run `cargo test --release --locked` for the CLI behaviour tests. To publish, update the package version in Cargo.toml and Cargo.lock, then push a matching tag such as `v1.1` for `1.1.0`. The [release workflow](.github/workflows/release.yml) tests each native build, renders a painting from the packaged examples and publishes archives with SHA-256 checksums.
 
 ## Dependency licenses
 
 Nighthawk includes the unmodified [Mixbox 2.0 Rust crate](https://github.com/scrtwpns/mixbox) by Sarka Sochorova and Ondrej Jamriska, © 2022 Secret Weapons. Mixbox is licensed under [Creative Commons Attribution-NonCommercial 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Use these builds for non-commercial purposes. For commercial licensing, contact [Secret Weapons](mailto:mixbox@scrtwpns.com). See the [full Mixbox license](LICENSES/Mixbox-2.0.0.txt) from [upstream](https://github.com/scrtwpns/mixbox/blob/a1bdb75a668f638ba066aa74bfd32809ed7fef45/LICENSE).
 
-Each platform archive includes `THIRD-PARTY-NOTICES.txt` with the Cargo dependency notices for that build. The [v1.0 notices bundle](https://github.com/Southclaws/nighthawk/releases/download/v1.0/nighthawk-v1.0-notices.zip) also includes the Rust standard library notices and the full Mixbox license. The release workflow includes these files under `LICENSES/` in subsequent builds.
+Each platform archive includes `THIRD-PARTY-NOTICES.txt` with the Cargo dependency notices for that build. The [v1.0 notices bundle](https://github.com/Southclaws/nighthawk/releases/download/v1.0/nighthawk-v1.0-notices.zip) also includes the Rust standard library notices and the full Mixbox license. The release workflow includes these files under `LICENSES/` in v1.1 and later builds.
 
 These licenses apply to their respective dependencies only.

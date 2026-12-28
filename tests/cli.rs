@@ -384,3 +384,268 @@ fn a_soft_head_spreads_contact_behind_the_start_of_a_short_mark() {
     assert_eq!(ink(&flat), 0);
     assert!(ink(&round) > 10);
 }
+
+#[test]
+fn adding_a_disjoint_mark_preserves_nested_scatter_and_bristle_tracks() {
+    let paint = |extra: &str, config: &str| {
+        run(
+            &format!(
+                "nighthawk 1.1\nseed 72\nbrush pen\n{extra}
+repeat 2 offset 52 0 scatter 4 2 {{
+  repeat 2 offset 0 30 jitter 5 {{
+    load pick(blue yellow) 0.7
+    stroke 41 26 -> 78 33
+  }}
+}}"
+            ),
+            config,
+        )
+    };
+    let (a, h) = paint("", CONFIG);
+    let (b, k) = paint("load black 1\nline 4 10 -> 10 10", CONFIG);
+    assert_ne!(a.get_pixel(7, 10), b.get_pixel(7, 10));
+    for y in 0..96 {
+        for x in 24..160 {
+            assert_eq!(a.get_pixel(x, y), b.get_pixel(x, y));
+            assert_eq!(h.get_pixel(x, y), k.get_pixel(x, y));
+        }
+    }
+    let (recoloured, relief) = paint(
+        "",
+        &CONFIG
+            .replace("#002185", "#c4110f")
+            .replace("#FCD300", "#975431"),
+    );
+    assert_ne!(a, recoloured);
+    assert_eq!(h, relief);
+}
+
+#[test]
+fn glaze_limits_coverage_per_stroke_and_a_new_load_restores_body() {
+    let (img, h) = run(
+        "brush pen
+load black 1
+glaze 0.3
+line 4 22 1 -> 150 22 1 -> 4 22 1
+line 4 55 1 -> 150 55 1
+line 4 55 1 -> 150 55 1
+load black 1
+line 4 84 1 -> 150 84 1",
+        CONFIG,
+    );
+    for x in 25..130 {
+        // One film leaves 70% white, two leave 49%.
+        assert!((177..=184).contains(&img.get_pixel(x, 22)[0]));
+        assert!((123..=138).contains(&img.get_pixel(x, 55)[0]));
+        assert_eq!(h.get_pixel(x, 55)[0], 0);
+        assert!(h.get_pixel(x, 84)[0] > 0);
+    }
+}
+
+#[test]
+fn soften_loses_a_dry_edge_locally_without_levelling_relief() {
+    let edge = "brush pen width 70\nload black 1\nclip 0 0 -> 80 0 -> 80 96 -> 0 96\nline 10 48 1 -> 150 48 1\nclip off\ndry 1";
+    let (a, h) = run(edge, CONFIG);
+    let (b, k) = run(
+        &format!("{edge}\nbrush pen width 50\nsoften 1\ndot 80 48 1"),
+        CONFIG,
+    );
+    assert_eq!(h, k);
+    assert!(a.get_pixel(79, 48)[0] < 10 && a.get_pixel(81, 48)[0] == 255);
+    assert!(b.get_pixel(79, 48)[0] > 40 && b.get_pixel(81, 48)[0] < 210);
+    assert_eq!(a.get_pixel(81, 16), b.get_pixel(81, 16));
+    let (cut, _) = run(
+        &format!("{edge}\nclip 80 0 -> 160 0 -> 160 96 -> 80 96\nsoften 1\ndot 80 48 1"),
+        CONFIG,
+    );
+    assert_eq!(cut.get_pixel(79, 48), a.get_pixel(79, 48));
+}
+
+#[test]
+fn ragged_tape_wraps_at_the_tile_boundary_then_lifts() {
+    let (img, _) = run(
+        "brush pen width 40
+load black 1
+clip ragged 2 151 8 -> 169 8 -> 169 40 -> 151 40
+line 130 24 1 -> 190 24 1
+clip off
+line 130 70 1 -> 190 70 1",
+        &CONFIG
+            .replace("bristles = 54", "bristles = 240")
+            .replace("grain =", "wrap = true\ngrain ="),
+    );
+    for x in [0, 4, 156, 159] {
+        assert!(img.get_pixel(x, 24)[0] < 50);
+    }
+    for x in [16, 140] {
+        assert_eq!(img.get_pixel(x, 24), &Rgb([255; 3]));
+        assert!(img.get_pixel(x, 70)[0] < 50);
+    }
+}
+
+fn project(source: &str, config: &str) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    fs::write(dir.path().join("nighthawk.toml"), config).unwrap();
+    fs::write(dir.path().join("study.nh"), source).unwrap();
+    dir
+}
+
+fn succeed(dir: &std::path::Path, args: &[&str]) -> String {
+    let result = invoke(dir, args);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    String::from_utf8(result.stdout).unwrap()
+}
+
+#[test]
+fn groups_rotate_about_a_pivot_and_who_locates_the_call_and_source() {
+    let source = "nighthawk 1.1
+define rivet {
+  brush pen
+  load black 1
+  dot 0 0 1
+}
+repeat 4 turn 90 about 80 48 {
+  rivet at 80 18
+}
+rivet at 80 48";
+    let dir = project(source, CONFIG);
+    let root = dir.path();
+    let trace = succeed(root, &["who", "study.nh", "110", "48"]);
+    assert!(trace.contains("line 5") && trace.contains("stroke 2") && trace.contains("line 8"));
+    assert_eq!(
+        succeed(root, &["who", "study.nh", "46", "18"]).trim(),
+        "ground"
+    );
+    succeed(
+        root,
+        &[
+            "render", "study.nh", "--until", "9", "--scale", "2", "--crop", "80", "16", "160",
+            "160",
+        ],
+    );
+    let out = image::open(root.join("painting.png")).unwrap().to_rgb8();
+    assert_eq!(out.dimensions(), (160, 160));
+    for (x, y) in [(80, 20), (80, 140), (20, 80), (140, 80)] {
+        assert!(out.get_pixel(x, y)[0] < 20);
+    }
+    assert_eq!(out.get_pixel(80, 80), &Rgb([255; 3]));
+}
+
+#[test]
+fn material_follows_mix_and_glaze_and_retains_precision_through_masking() {
+    let cfg =
+        format!("{CONFIG}\n[material.height]\nground=0.25\nblack=1\n[material.metal]\nblue=1");
+    let source = "brush pen\nload blue 1\nmix black 0.75\nglaze 0.5\ndot 40 40 1\ndry 1";
+    let dir = project(source, &cfg);
+    let root = dir.path();
+    let mut mask = image::GrayImage::from_pixel(160, 96, image::Luma([255]));
+    mask.put_pixel(41, 40, image::Luma([85]));
+    mask.save(root.join("mask.png")).unwrap();
+    succeed(
+        root,
+        &[
+            "render",
+            "study.nh",
+            "--material",
+            "maps",
+            "--height",
+            "relief.png",
+            "--mask",
+            "mask.png",
+            "--crop",
+            "20",
+            "20",
+            "60",
+            "60",
+        ],
+    );
+    let map = |name: &str| image::open(root.join(name)).unwrap().into_luma16();
+    let height = image::open(root.join("maps/height.png")).unwrap();
+    assert_eq!(height.color(), image::ColorType::L16);
+    let height = height.into_luma16();
+    assert_eq!(height.dimensions(), (60, 60));
+    assert_eq!(height.get_pixel(0, 0)[0], 16384);
+    assert_eq!(height.get_pixel(20, 20)[0], 32768);
+    assert_eq!(height.get_pixel(21, 20)[0], 10923);
+    assert_eq!(map("maps/metal.png").get_pixel(20, 20)[0], 8192);
+    assert_eq!(map("relief.png").get_pixel(20, 20)[0], 0);
+}
+
+#[test]
+fn invalid_versions_scripts_and_export_collisions_fail_before_painting() {
+    for source in [
+        "nighthawk 2.0\nbrush pen\nload black 1\ndot 10 10",
+        "brush pen\nglaze 1\ndot 10 10",
+        "brush pen\nload blue 1\nclip 0 0 -> 1 1\ndot 5 5",
+        "define loop {\nloop at 1 1\n}\nloop at 0 0",
+    ] {
+        let dir = project(source, CONFIG);
+        assert!(!invoke(dir.path(), &["check", "study.nh"]).status.success());
+    }
+    let dir = project(
+        "brush pen\nload blue 1\ndot 5 5",
+        &format!("{CONFIG}\n[material.height]\nblue=1"),
+    );
+    for options in [
+        &["--scale", "0"][..],
+        &["--crop", "158", "0", "5", "2"],
+        &["--material", "maps", "--height", "./maps/height.png"],
+    ] {
+        assert!(
+            !invoke(dir.path(), &[&["render", "study.nh"][..], options].concat())
+                .status
+                .success()
+        );
+        assert!(!dir.path().join("painting.png").exists());
+    }
+}
+
+#[test]
+fn material_tracks_wet_pickup_and_a_dry_barrier_stops_it() {
+    let cfg = format!("{CONFIG}\n[material.metal]\nblue=1");
+    let sample = |dry: &str| {
+        let source = format!(
+            "nighthawk 1.1\nbrush pen\nload blue 1\nline 46 5 1 -> 46 90 1\n{dry}\nsmudge\nline 45 50 1 -> 140 50 1"
+        );
+        let dir = project(&source, &cfg);
+        let root = dir.path();
+        succeed(root, &["render", "study.nh", "--material", "maps"]);
+        let metal = image::open(root.join("maps/metal.png"))
+            .unwrap()
+            .into_luma16();
+        let coloured = image::open(root.join("painting.png")).unwrap().into_rgb8();
+        let mut carried = 0;
+        for y in 40..60 {
+            for x in 64..90 {
+                let value = metal.get_pixel(x, y)[0];
+                if value > 5000 {
+                    assert!(coloured.get_pixel(x, y)[0] < 240);
+                    carried += 1;
+                }
+            }
+        }
+        carried
+    };
+    assert!(sample("") > 0);
+    assert_eq!(sample("dry 1"), 0);
+}
+
+#[test]
+fn a_rounded_away_segment_warns_and_the_closed_outline_still_paints() {
+    let dir = project(
+        "brush pen\nload black 1\nline 12 30 -> 12 30\nline closed 20 12 -> 140 12 -> 140 82 -> 20 82",
+        CONFIG,
+    );
+    let result = invoke(dir.path(), &["render", "study.nh"]);
+    assert!(result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("line 3"));
+    let a = image::open(dir.path().join("painting.png"))
+        .unwrap()
+        .to_rgb8();
+    assert!(a.get_pixel(20, 48)[0] < 50);
+    assert_eq!(a.get_pixel(80, 48), &Rgb([255; 3]));
+}

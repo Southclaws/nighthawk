@@ -16,10 +16,12 @@ With an existing project, skip init. Use -c PATH for the artist's TOML.
   nighthawk render -c palette.toml first.nh -o first.png
 Edit .nh strokes to change the painting. Keep the config fixed unless asked.
 
+New scripts start with 'nighthawk 1.1' before seed for stable brushwork.
+Keep existing headers unchanged. Try 'nighthawk who study.nh 512 300'.
 Offline manual (works without files)
   nighthawk guide             Full workflow and reference
-  nighthawk guide strokes     Instructions, wet smudging, pigment fades and examples
-  nighthawk guide config      TOML fields, ranges and example palette
+  nighthawk guide strokes     Glaze, clip, soften, brushwork, groups and repeats
+  nighthawk guide config      Palette, brushes and optional material channels
   nighthawk guide materials   Tiling, UV masks, map outputs and troubleshooting
   nighthawk skill --install   Optional Codex skill in the current project";
 
@@ -30,6 +32,8 @@ After 'nighthawk init', try a single stroke from stdin
 Export a material
   nighthawk render study.nh -o colour.png --height height.png --lit preview.png
 
+With [material.NAME] tables add --material maps for 16-bit channels.
+Use --scale 0.5 for a draft or --scale 2 to repaint larger.
 Use distinct, writable paths. PNG files are replaced. Masking happens after
 painting, before resizing. For syntax run 'nighthawk guide strokes'. For
 tiling and UVs run 'nighthawk guide materials'.";
@@ -78,7 +82,13 @@ pub fn init(dir: &Path) -> Result<()> {
 
     fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
     create(&config, include_str!("../examples/fields/oils.toml"))?;
-    create(&script, include_str!("../examples/fields/deep.nh"))?;
+    create(
+        &script,
+        concat!(
+            "nighthawk 1.1\n",
+            include_str!("../examples/fields/deep.nh")
+        ),
+    )?;
     println!(
         "From {} run\n  nighthawk check study.nh\n  nighthawk render study.nh -o colour.png --lit preview.png",
         dir.display()
@@ -124,6 +134,9 @@ pub fn inspect(c: &Config) {
             b.softness
         );
     }
+    for (channel, values) in &c.material {
+        println!("material {channel}   {values:?}");
+    }
     for (name, value) in &c.palette {
         println!("pigment {name}   {value}");
     }
@@ -162,7 +175,7 @@ pub fn example(c: &Config) -> String {
     let span = (w * 0.4).min(360.);
     let bend = (h * 0.14).min(90.);
     format!(
-        "seed 42\nbrush {brush}\nload {pigment} 1\nstroke {:.2} {:.2} 0.3 -> {x:.2} {:.2} 1 20 -> {:.2} {:.2} 0.2\n",
+        "nighthawk 1.1\nseed 42\nbrush {brush}\nload {pigment} 1\nstroke {:.2} {:.2} 0.3 -> {x:.2} {:.2} 1 20 -> {:.2} {:.2} 0.2\n",
         x - span,
         y + bend,
         y - bend,

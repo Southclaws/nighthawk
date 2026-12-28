@@ -1,0 +1,85 @@
+# Cast iron, verdigris and the warm metal exposed by wear.
+[canvas]
+width = 768
+height = 768
+ground = "#152a2c"
+grain = 0.41
+wrap = true
+
+[medium]
+thickness = 0.88
+viscosity = 0.76
+wetness = 0.78
+pickup = 0.41
+drying_distance = 700
+coagulation = 0.52
+
+[palette]
+iron = "#132529"
+deep = "#183d42"
+sea = "#2e6463"
+salt = "#699989"
+mist = "#aed4af"
+umber = "#754234"
+bronze = "#b57042"
+honey = "#e6aa58"
+glint = "#ffdf91"
+
+[brushes.mop]
+width = 222
+bristles = 804
+spread = 0.15
+stiffness = 0.63
+capacity = 1.0
+clumping = 0.56
+wobble = 0.54
+softness = 0.42
+
+[brushes.flat]
+width = 56
+bristles = 334
+spread = 0.06
+stiffness = 0.88
+capacity = 0.97
+clumping = 0.24
+wobble = 0.09
+
+[brushes.nib]
+width = 6
+bristles = 26
+spread = 0.08
+stiffness = 0.88
+capacity = 0.84
+clumping = 0.16
+wobble = 0.29
+
+[material.height]
+ground = 0.12
+iron = 0.09
+deep = 0.32
+sea = 0.36
+salt = 0.38
+mist = 0.42
+umber = 0.45
+bronze = 0.61
+honey = 0.7
+glint = 0.75
+
+[material.roughness]
+ground = 0.9
+iron = 0.85
+deep = 0.78
+sea = 0.68
+salt = 0.72
+mist = 0.64
+umber = 0.51
+bronze = 0.37
+honey = 0.26
+glint = 0.22
+
+[material.metal]
+iron = 0.3
+umber = 0.61
+bronze = 0.93
+honey = 1
+glint = 1

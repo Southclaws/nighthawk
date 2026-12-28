@@ -1,0 +1,164 @@
+# Meridian · a weathered compass plate
+nighthawk 1.1
+seed 824
+
+# Cold metal under the enamel
+brush mop
+repeat 7 offset 0 113 scatter 40 18 jitter 40 {
+  load pick(iron deep deep) 1
+  fade sea 720
+  stroke -75 28 1 -> 458 60 0.85 -> 852 0 1
+}
+repeat 18 scatter 380 380 jitter 58 {
+  load pick(iron deep sea) 0.6
+  stroke 215 505 0.75 -> 420 319 0.95 -> 604 240 0.2
+}
+dry 1
+
+# A chipped octagon, with a wash of cool light from the left
+clip ragged 4 242 28 -> 526 28 -> 740 242 -> 740 526 -> 526 740 -> 242 740 -> 28 526 -> 28 242
+brush mop
+repeat 10 offset 0 79 scatter 30 12 jitter 26 {
+  load pick(salt sea sea) 1
+  fade deep 670
+  stroke -74 140 1 -> 380 25 0.95 -> 828 -86 1
+}
+repeat 24 scatter 325 351 jitter 86 {
+  load pick(sea deep salt) 0.56
+  stroke 284 468 0.38 -> 382 362 0.79 -> 560 263 0.26
+}
+smudge
+repeat 9 scatter 307 304 jitter 60 {
+  stroke 265 357 0.2 -> 410 387 0.87 -> 529 395 0.6
+}
+dry 1
+load mist 1
+glaze 0.26
+stroke 40 645 0.2 -> 80 229 1 -> 341 52 1 -> 729 112 0.23
+load iron 1
+glaze 0.5
+stroke 63 567 0.5 -> 392 702 1 -> 698 575 0.96 -> 755 123 0.2
+clip off
+dry 1
+
+# The scale. Glaze keeps the ring even over a long circuit.
+brush flat width 44
+load iron 1
+glaze 0.75
+stroke closed 384 78 -> 602 166 -> 690 384 -> 602 602 -> 384 690 -> 166 602 -> 78 384 -> 166 166
+brush nib
+load honey 1
+glaze 0.77
+stroke closed 384 58 -> 615 153 -> 710 384 -> 615 615 -> 384 710 -> 153 615 -> 58 384 -> 153 153
+load bronze 1
+glaze 0.82
+stroke closed 384 99 -> 586 182 -> 669 384 -> 586 586 -> 384 669 -> 182 586 -> 99 384 -> 182 182
+repeat 64 turn 5.625 about 384 384 {
+  load pick(bronze honey bronze) 0.78
+  line 384 67 0.7 -> 384 83 0.36
+}
+repeat 16 turn 22.5 about 384 384 {
+  load honey 0.96
+  line 384 62 1 -> 384 91 0.8
+}
+dry 1
+brush mop width 113
+soften 0.87
+stroke 171 625 0.19 -> 97 497 1 -> 77 327 0.39
+stroke 506 102 0.2 -> 625 197 0.85 -> 686 333 0.24
+
+# Eight folded points in two lengths. The tape cuts the broad pulls.
+repeat 4 turn 90 about 384 384 {
+  clip ragged 2 384 385 -> 199 199 -> 338 261
+  brush flat width 122
+  load umber 1
+  fade bronze 190
+  line 385 375 1 -> 200 192 1
+  clip ragged 2 384 385 -> 199 199 -> 261 338
+  load bronze 1
+  fade honey 201
+  line 385 375 1 -> 200 192 1
+  clip off
+}
+dry 1
+repeat 4 turn 90 about 384 384 {
+  brush flat width 165
+  clip ragged 2 310 309 -> 384 110 -> 458 309 -> 384 385
+  load bronze 1
+  fade umber 165
+  line 384 65 1 -> 384 410 1
+  clip ragged 1.5 310 309 -> 384 110 -> 384 385
+  load honey 1
+  fade bronze 275
+  line 341 88 1 -> 354 407 1
+  brush flat
+  load glint 0.67
+  stroke 384 101 0.95 -> 361 194 0.28 -> 332 310 0.55
+  clip off
+  brush nib
+  load iron 0.82
+  line 384 118 0.21 -> 458 309 0.88 -> 384 388 0.16
+  load glint 0.83
+  line 384 117 0.18 -> 384 297 0.46 -> 384 379 0.1
+}
+dry 1
+
+# Patina breaks across the inlay and collects at the rim.
+brush mop width 100
+repeat 28 scatter 282 299 jitter 54 {
+  load pick(sea deep salt umber) 0.87
+  glaze 0.24
+  stroke 295 450 0.18 -> 366 380 0.87 -> 473 331 0.37
+}
+brush flat width 32
+repeat 115 scatter 347 350 jitter 14 {
+  load pick(salt deep iron sea bronze) 0.7
+  glaze 0.16
+  stroke 346 407 0.16 -> 392 380 0.43 -> 438 368 0.04
+}
+brush nib width 3
+repeat 130 scatter 360 360 jitter 8 {
+  load pick(salt deep iron sea honey) 0.52
+  glaze 0.24
+  line 373 389 0.08 -> 389 378 0.51 -> 394 373 0.12
+}
+brush mop width 18
+repeat 27 scatter 336 330 {
+  repeat 9 scatter 18 12 {
+    load pick(iron deep salt sea honey) 1
+    glaze 0.42
+    dot 384 384 0.17
+  }
+}
+dry 1
+
+# Reuse one boss at the corners, keeping the highlights facing up.
+define boss {
+  brush flat width 54
+  load iron 1
+  dot 2 4 1
+  dry 1
+  load umber 1
+  dot 0 0 0.88
+  load bronze 1
+  dot -3 -4 0.71
+  load honey 1
+  dot -6 -7 0.54
+  soften 0.83
+  dot -1 -2 0.8
+  brush nib
+  load glint 1
+  stroke -18 -6 0.2 -> -13 -14 1 -> 1 -18 0.31
+}
+boss at 65 65
+boss at 703 65
+boss at 703 703
+boss at 65 703
+brush flat width 102
+load iron 1
+dot 385 387 1
+load bronze 1
+dot 384 384 0.92
+load deep 1
+dot 384 384 0.8
+boss at 384 384
