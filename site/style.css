@@ -113,9 +113,20 @@ canvas {
 }
 .landscape {
   z-index: -1;
+  container-type: size;
+  overflow: clip;
+}
+/* Crop the painting, canvas and brush cursor in the same coordinate space. */
+.surface {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 100cqh * 1600 / 940);
+  aspect-ratio: 1600 / 940;
 }
 .landscape img {
-  object-fit: fill;
+  object-fit: cover;
 }
 canvas {
   cursor: crosshair;
@@ -597,10 +608,6 @@ dialog p {
   font-size: 2rem;
 }
 @media (min-aspect-ratio: 17/9) {
-  .landscape {
-    height: 112%;
-    top: -6%;
-  }
   .intro {
     top: 18%;
   }
