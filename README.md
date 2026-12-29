@@ -311,9 +311,13 @@ Wrapping works at the bristle level. Consider drawing order across the seam, esp
 
 ## Browser studio
 
-[Paint on Eyrie](https://southclaws.github.io/nighthawk/) with a mouse, pen or touch. Open the brush menu to vary width and contact. **Code** shows the strokes as a replayable script. Use the [palette](examples/eyrie/nighthawk.toml) to render them on paper, or save a PNG of the whole scene in the browser.
+[Open the live editor](https://southclaws.github.io/nighthawk/#editor) and change `load lemon 0.94` to `load gold 0.7` in the [wet mix study](examples/studio/wet.nh). The preview updates as you type. Draw on it with a mouse, pen or touch to append strokes. If a line is incomplete, the last successful render stays visible.
 
-The [Pages build](.github/pages.py) repaints the [landscape](examples/eyrie/eyrie.nh) with the CLI. A WebAssembly worker paints up to 50 strokes on a transparent layer at half the design resolution. Paint mixes within that layer. The landscape underneath stays dry.
+- **Wet oil** picks up and carries pigment from earlier strokes. Lower the load to pick up more colour. Insert `dry 1` before a new stroke to keep the colours apart.
+- **Smudge** starts with clean bristles. Pull from blue into yellow. To lift pigment from the [landscape](examples/eyrie/eyrie.nh) itself, choose **Wet Eyrie** in the editor or enable **Lift landscape colour** in the brush menu.
+- **Copy code** and download the [studio palette](examples/studio/nighthawk.toml) as `nighthawk.toml` to replay the strokes on paper with `nighthawk render study.nh`. **Save PNG** includes the selected ground.
+
+The [Pages build](.github/pages.py) paints Eyrie with the CLI. The browser runs the Rust engine in a WebAssembly worker at half resolution, with a limit of 50 marks after expanding repeats. Wet Eyrie gives the rendered landscape a fresh film of its own pigments. The original landscape strokes and their paint history stay outside the editable script.
 
 To serve the site locally, install Rust, Python 3 and the WebP tools (`cwebp`), then run these commands from the repository root.
 

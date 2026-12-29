@@ -25,7 +25,7 @@
       </symbol>
       <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L21 5" /></symbol>
       <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" /></symbol>
-      <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M15 3 9 21" /></symbol>
+      <symbol id="code-icon" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M15 3 9 21" /></symbol>
       <symbol id="paint" viewBox="0 0 24 24">
         <path d="M9 14C11 10 20 1 22 2S15 15 11 16M9 14C3 12 6 19 2 21Q12 22 11 16Z" />
       </symbol>
@@ -100,13 +100,15 @@
         <div class="tools" role="group" aria-label="Paint controls">
           <div class="brush">
             <button id="brush" aria-label="Brush settings" aria-expanded="false" aria-controls="settings">
-              <svg><use href="#paint" /></svg><span>Bristle</span>
+              <svg><use href="#paint" /></svg><span>Wet oil</span>
               <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
             </button>
             <div id="settings" hidden>
               <label
                 >Brush
                 <select id="tip">
+                  <option value="oil">Wet oil</option>
+                  <option value="smudge">Smudge</option>
                   <option value="bristle">Bristle</option>
                   <option value="knife">Knife</option>
                   <option value="cloud">Cloud</option>
@@ -114,16 +116,22 @@
                 </select></label
               >
               <label
-                >Width <input id="width" type="range" min="3" max="110" value="54" /><output for="width"
-                  >54</output
+                >Width <input id="width" type="range" min="3" max="240" value="96" /><output for="width"
+                  >96</output
                 ></label
               >
               <label
-                >Contact <input id="contact" type="range" min="5" max="100" value="83" /><output
+                >Contact <input id="contact" type="range" min="5" max="100" value="88" /><output
                   for="contact"
+                  >88%</output
+                ></label
+              >
+              <label
+                >Load <input id="load" type="range" min="10" max="100" value="83" /><output for="load"
                   >83%</output
                 ></label
               >
+              <label id="lift">Lift landscape colour <input id="wet" type="checkbox" /></label>
               <button id="sample">
                 <svg><use href="#paint" /></svg> Try a stroke
               </button>
@@ -138,8 +146,13 @@
               <svg><use href="#clear" /></svg>
             </button>
           </div>
-          <button id="source" title="View stroke code" aria-label="View stroke code">
-            <svg><use href="#code" /></svg><span>Code</span>
+          <button
+            id="source"
+            title="Edit stroke code"
+            aria-label="Edit stroke code"
+            aria-haspopup="dialog"
+          >
+            <svg><use href="#code-icon" /></svg><span>Code</span>
           </button>
         </div>
         <a class="explore" href="#gallery"
@@ -178,26 +191,64 @@
       <a href="notices.txt">Notices</a>
     </footer>
     <dialog id="script" aria-labelledby="script-title">
-      <button class="close" aria-label="Close">
-        <svg><use href="#close" /></svg>
-      </button>
-      <h2 id="script-title">Your strokes</h2>
-      <p>
-        Copy this script into <code>study.nh</code> and save the
-        <a href="nighthawk.toml" download>matching palette</a> beside it. Run
-        <code>nighthawk render study.nh</code> to paint the strokes on paper. Save a PNG to keep the
-        landscape too.
-      </p>
-      <pre tabindex="0"></pre>
-      <div class="actions">
-        <button id="copyScript">
-          <svg><use href="#copy" /></svg> Copy code
-        </button>
-        <button id="save" title="Save the landscape and your strokes">
-          Save PNG <svg><use href="#down" /></svg>
-        </button>
+      <div class="editor">
+        <div class="bar">
+          <h2 id="script-title">Stroke editor</h2>
+          <button class="close" aria-label="Close editor">
+            <svg><use href="#close" /></svg>
+          </button>
+        </div>
+        <div class="bar file">
+          <span>study.nh</span>
+          <a
+            href="https://github.com/Southclaws/nighthawk/blob/main/docs/strokes.md"
+            target="_blank"
+            rel="noopener"
+            >Guide <svg><use href="#external" /></svg
+          ></a>
+        </div>
+        <textarea
+          id="code"
+          aria-label="Nighthawk script"
+          aria-describedby="feedback"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          autocorrect="off"
+          maxlength="128000"
+        ></textarea>
+        <div id="feedback" role="status"></div>
+        <div class="actions">
+          <button id="copyScript">
+            <svg><use href="#copy" /></svg> Copy code
+          </button>
+          <a href="studio.toml" download="nighthawk.toml"
+            >Palette <svg><use href="#down" /></svg
+          ></a>
+        </div>
+        <p>Save both files together and run <code>nighthawk render study.nh</code> to paint on paper.</p>
       </div>
-      <a href="eyrie.nh" download>Download the original landscape (.nh)</a>
+      <div class="bench">
+        <div class="bar">
+          <label
+            >Ground
+            <select id="ground">
+              <option value="paper">Paper</option>
+              <option value="dry">Eyrie</option>
+              <option value="wet">Wet Eyrie</option>
+            </select>
+          </label>
+          <button id="demo">Try wet mix</button>
+          <button id="save">
+            Save PNG <svg><use href="#down" /></svg>
+          </button>
+        </div>
+        <div class="stage"><div class="frame"></div></div>
+        <div class="dock"></div>
+        <a class="original" href="https://github.com/Southclaws/nighthawk/tree/main/examples/eyrie"
+          >Original landscape &amp; palette <svg><use href="#external" /></svg
+        ></a>
+      </div>
     </dialog>
     <dialog id="viewer" aria-labelledby="art-title">
       <button class="close" aria-label="Close">

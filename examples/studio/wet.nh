@@ -1,0 +1,20 @@
+nighthawk 1.2
+seed 4217
+
+brush mop
+load ultramarine 0.86
+stroke 620 320 0.35 -> 411 384 1 -> 409 570 0.92 -> 775 476 0.46
+
+load carmine 0.9
+stroke 955 602 0.55 -> 1210 487 1 -> 1175 345 0.82 -> 888 416 0.45
+
+load lemon 0.94
+stroke 798 384 0.93 -> 674 501 0.92 -> 411 462 0.3
+load lemon 0.94
+stroke 748 464 0.89 -> 911 390 0.96 -> 1164 472 0.28
+
+brush oil width 165
+smudge
+stroke 399 558 0.4 -> 605 503 0.93 -> 793 348 0.56
+smudge
+stroke 1159 361 0.38 -> 1032 468 0.81 -> 871 498 0.72

@@ -241,8 +241,7 @@ h1 {
 #command svg {
   font-size: 1.03rem;
 }
-code,
-pre {
+code {
   font-family: ui-monospace, Menlo, Consolas, monospace;
 }
 #command code {
@@ -423,6 +422,7 @@ pre {
   padding: 9px 16px;
   border-radius: 4px;
   font-size: 0.9rem;
+  pointer-events: none;
 }
 #notice:empty {
   display: none;
@@ -562,18 +562,6 @@ dialog p {
   width: 40px;
   height: 40px;
   background: var(--paper);
-}
-pre {
-  margin: 0;
-  overflow: auto;
-  max-height: 36vh;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 20px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: 14px;
 }
 .actions {
   gap: 16px;
@@ -739,6 +727,11 @@ pre {
     order: 3;
   }
 }
+@media (max-width: 860px) {
+  .explore {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .hero {
     min-height: 675px;
@@ -781,9 +774,6 @@ pre {
   }
   #command code {
     font-size: 12px;
-  }
-  .explore {
-    display: none;
   }
   .tools {
     bottom: 25px;
@@ -876,7 +866,7 @@ pre {
     bottom: max(22px, env(safe-area-inset-bottom));
   }
   .tools button {
-    min-width: 30px;
+    min-width: 26px;
   }
   .colors {
     padding: 0 5px;
@@ -915,10 +905,16 @@ pre {
     width: min(95vw, 414px);
     justify-content: space-around;
   }
+  .hero #brush svg:last-child {
+    display: none;
+  }
+  .hero .colors,
+  .hero .edits {
+    padding-inline: 2px;
+  }
   .edits button,
   .colors button {
-    width: 9.1vw;
-    max-width: 41px;
+    width: min(7.6vw, 34px);
   }
   .colors button:before {
     width: min(6vw, 26px);
@@ -953,7 +949,7 @@ pre {
     gap: 2px;
   }
   .tools button {
-    min-width: 27px;
+    min-width: 22px;
   }
   .actions button {
     font-size: 13px;
@@ -1022,5 +1018,296 @@ pre {
   }
   .invitation {
     top: 68%;
+  }
+}
+
+/* The editor uses the same painting and toolbar as the cover. */
+#settings input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+.colors.clean button:after,
+#script :is(#lift, #source) {
+  display: none;
+}
+.colors.clean button {
+  opacity: 0.65;
+}
+#source.invalid,
+#code[aria-invalid='true'] + #feedback {
+  color: var(--red);
+}
+body:has(#script[open]) {
+  overflow: hidden;
+}
+#script {
+  width: min(96vw, 1660px);
+  height: min(92dvh, 970px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  font-size: 14px;
+}
+#script[open] {
+  display: grid;
+  grid-template-columns: clamp(350px, 33%, 515px) 1fr;
+}
+.editor,
+.bench {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 24px;
+}
+.editor {
+  gap: 12px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 590;
+}
+.bar h2 {
+  margin: 0 0 5px;
+}
+.bar a,
+.actions a,
+.original {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+.bar a:hover,
+.actions a:hover,
+.original:hover {
+  text-decoration: underline;
+}
+#script .close {
+  z-index: 1;
+  background: transparent;
+  color: var(--paper);
+}
+.file {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.file span,
+#code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+#code {
+  flex: 1;
+  resize: none;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  tab-size: 2;
+  scrollbar-color: #658d8b transparent;
+  caret-color: #ffcb58;
+}
+#code:focus {
+  outline: 2px solid #569a96;
+  outline-offset: 2px;
+}
+#code[aria-invalid='true'] {
+  outline-color: var(--red);
+}
+#feedback {
+  color: #236560;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 5.5em;
+}
+#script p,
+#script .actions {
+  margin: 0;
+}
+#script p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.bench {
+  background: #14363a;
+  color: var(--paper);
+  gap: 20px;
+  align-items: center;
+}
+.bench .bar {
+  width: 100%;
+  padding-right: 42px;
+}
+.bench select {
+  color: inherit;
+  background: var(--ink);
+  border: 1px solid #fcf7ea66;
+  border-radius: 4px;
+  padding: 7px;
+  margin-left: 6px;
+  font: inherit;
+}
+#demo {
+  color: #fbc374;
+}
+#save {
+  margin-left: auto;
+}
+.stage {
+  flex: 1;
+  container-type: size;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.frame {
+  position: relative;
+  width: min(100cqw, 100cqh * 1600 / 940);
+  aspect-ratio: 1600 / 940;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+#script .landscape {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: none;
+  z-index: auto;
+}
+#script .landscape:after,
+.paper .landscape img {
+  display: none;
+}
+.dock {
+  position: relative;
+  max-width: 100%;
+}
+#script .tools {
+  position: relative;
+  inset: auto;
+  transform: none;
+}
+#script .edits {
+  border: 0;
+  padding-right: 0;
+}
+.original {
+  font-size: 13px;
+  color: #daece1;
+}
+@media (max-width: 1130px) {
+  #script .tools {
+    gap: 4px;
+    padding: 5px;
+  }
+  #script .tools button {
+    min-width: 26px;
+  }
+  #script .colors button {
+    width: min(3.2vw, 35px);
+  }
+  #script #brush span {
+    display: none;
+  }
+}
+@media (max-width: 880px), (max-height: 580px) {
+  #script {
+    height: 100dvh;
+    width: 100%;
+    border-radius: 0;
+  }
+  #script[open] {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .editor,
+  .bench {
+    padding: 12px;
+    gap: 9px;
+  }
+  .editor {
+    flex: 1;
+    min-height: 220px;
+  }
+  .bench {
+    height: min(54%, calc(59vw + 120px));
+    min-height: 220px;
+  }
+  .original,
+  #script p {
+    display: none;
+  }
+  #script .close {
+    display: flex;
+    top: 8px;
+    right: 3px;
+  }
+  #script .editor .bar:first-child {
+    display: contents;
+  }
+  .bar h2 {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+  .bench .bar {
+    font-size: 13px;
+    padding-right: 32px;
+    gap: 10px;
+  }
+  .bench .bar label {
+    font-size: 0;
+  }
+  .bench .bar select {
+    font-size: 13px;
+    margin: 0;
+    padding: 5px;
+  }
+  #script .tools {
+    width: min(94vw, 400px);
+    justify-content: space-evenly;
+    gap: 2px;
+    padding: 2px 3px;
+  }
+  #script .tools button {
+    min-width: 23px;
+    height: 36px;
+  }
+  #script .colors button {
+    width: min(8vw, 36px);
+  }
+  #script .colors button:before {
+    width: min(6vw, 24px);
+    height: min(6vw, 24px);
+  }
+  #script #settings {
+    bottom: calc(100% + 6px);
+    padding: 11px 15px;
+    left: 0;
+  }
+  #script #settings label {
+    margin-bottom: 8px;
+  }
+  #code {
+    font-size: 16px;
+    padding: 10px;
+  }
+  #script .actions button {
+    padding: 8px 13px;
+  }
+}
+
+@media (max-width: 355px) {
+  #save svg {
+    display: none;
+  }
+  .bench .bar {
+    font-size: 12px;
+    gap: 6px;
   }
 }

@@ -1,0 +1,99 @@
+[canvas]
+width = 1600
+height = 940
+ground = "#FCF7EA"
+grain = 0.26
+
+[medium]
+wetness = 1
+thickness = 0.84
+viscosity = 0.18
+pickup = 0.94
+drying_distance = 2350
+coagulation = 0.2
+
+[palette]
+ultramarine = "#073398"
+lemon = "#FFEA00"
+carmine = "#940333"
+paper = "#FCF7EA"
+linen = "#EBDFC4"
+haze = "#E9DBAD"
+wheat = "#E9BA74"
+gold = "#F5A23E"
+sun = "#F95B24"
+vermilion = "#D13920"
+wine = "#822F27"
+russet = "#AD4B28"
+lichen = "#B4A055"
+silt = "#ABA67C"
+dove = "#A1B7AC"
+aqua = "#7BAFA5"
+sea = "#428D8A"
+lake = "#256369"
+blue = "#274A59"
+teal = "#123E43"
+night = "#142C35"
+ink = "#0D1C23"
+pine = "#193434"
+
+[brushes.oil]
+width = 96
+softness = 0.86
+spread = 0.17
+stiffness = 0.51
+clumping = 0.35
+wobble = 0.34
+bristles = 550
+capacity = 1
+
+[brushes.cloud]
+width = 230
+softness = 0.98
+spread = 0.04
+stiffness = 0.7
+bristles = 500
+capacity = 1
+
+[brushes.knife]
+width = 70
+footprint = "knife"
+gaps = 0.13
+leading = 0.25
+trailing = 0.59
+clumping = 0.42
+wobble = 0.42
+spread = 0.09
+stiffness = 0.86
+bristles = 108
+capacity = 1
+
+[brushes.bristle]
+width = 92
+footprint = "flat"
+clumping = 0.6
+spread = 0.16
+stiffness = 0.57
+wobble = 0.56
+bristles = 229
+capacity = 0.96
+leading = 0.18
+trailing = 0.4
+
+[brushes.tip]
+width = 2
+linear = true
+spread = 0.02
+stiffness = 0.92
+bristles = 16
+capacity = 1
+
+[brushes.mop]
+width = 310
+bristles = 1970
+spread = 0.25
+stiffness = 0.44
+capacity = 1
+clumping = 0.35
+wobble = 0.34
+softness = 0.96

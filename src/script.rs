@@ -333,7 +333,11 @@ impl Program {
             work_left: 1_000_000_000,
             state: BrushState::Empty,
             ops: vec![],
-            budget: 500_000,
+            budget: if cfg!(target_arch = "wasm32") {
+                8_000
+            } else {
+                500_000
+            },
         };
         compiler.block(
             0,

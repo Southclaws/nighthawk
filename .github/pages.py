@@ -21,6 +21,9 @@ def build():
     for script in ["install.sh", "install.ps1", "examples/eyrie/eyrie.nh", "examples/eyrie/nighthawk.toml"]:
         shutil.copy(script, out)
 
+    shutil.copy("examples/studio/nighthawk.toml", out / "studio.toml")
+    shutil.copy("examples/studio/wet.nh", out)
+
     shutil.copytree("LICENSES", out / "LICENSES", dirs_exist_ok=True)
     sysroot = Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
     shutil.copy(sysroot / "share/doc/rust/COPYRIGHT-library.html", out / "LICENSES")
