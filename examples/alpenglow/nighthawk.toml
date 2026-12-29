@@ -1,0 +1,158 @@
+# Alpenglow
+[canvas]
+width = 1920
+height = 1080
+ground = "#616967"
+grain = 0.28
+
+[medium]
+wetness = 0.24
+thickness = 0.91
+pickup = 0.03
+viscosity = 0.83
+coagulation = 0.36
+
+[palette]
+storm = "#5e6766"
+fog = "#89867b"
+dove = "#b6a38a"
+sand = "#dfbb90"
+butter = "#ffdfa5"
+glory = "#fff5bf"
+sun = "#fffece"
+ivory = "#ffffee"
+glint = "#fff7e4"
+pearl = "#ffedcc"
+custard = "#ffe7b4"
+silk = "#ffd09a"
+peach = "#fab57f"
+coral = "#e19361"
+flame = "#ff9949"
+tangerine = "#ec681f"
+rust = "#b54413"
+copper = "#aa6345"
+brick = "#803e26"
+sienna = "#6f4537"
+terra = "#945b47"
+clay = "#b27d63"
+haze = "#eec39e"
+dune = "#d8ac8f"
+putty = "#b5927d"
+mauve = "#927769"
+mocha = "#71605a"
+pool = "#41494c"
+shoal = "#635652"
+brine = "#3c4549"
+twilight = "#555b5a"
+eagle = "#484e50"
+mist = "#656864"
+slate = "#36393d"
+rock = "#303338"
+granite = "#292c32"
+plum = "#41383a"
+ash = "#51403c"
+lava = "#30201d"
+wine = "#261011"
+pit = "#120a0f"
+ebony = "#1b1115"
+coal = "#221b21"
+onyx = "#1c1a21"
+ink = "#171820"
+lake = "#22252d"
+night = "#151b24"
+pitch = "#10151c"
+fjord = "#20212b"
+iris = "#2a262e"
+steel = "#2e3940"
+blue = "#475a64"
+ice = "#829499"
+frost = "#b6baba"
+[brushes.hog]
+width = 55
+bristles = 168
+spread = 0.09
+stiffness = 0.69
+capacity = 1.0
+clumping = 0.49
+wobble = 0.52
+softness = 0.27
+
+[brushes.drag]
+width = 40
+bristles = 48
+spread = 0.17
+stiffness = 0.65
+capacity = 1.0
+clumping = 0.77
+wobble = 0.56
+softness = 0.16
+
+[brushes.chisel]
+width = 18
+bristles = 68
+spread = 0.06
+stiffness = 0.84
+capacity = 1.0
+clumping = 0.37
+wobble = 0.48
+softness = 0.13
+
+[brushes.leaf]
+width = 8
+bristles = 26
+spread = 0.13
+stiffness = 0.58
+capacity = 1.0
+clumping = 0.58
+wobble = 0.87
+softness = 0.23
+
+[brushes.quill]
+width = 3
+bristles = 12
+spread = 0.05
+stiffness = 0.75
+capacity = 1.0
+clumping = 0.22
+wobble = 0.39
+softness = 0.11
+
+[brushes.wire]
+width = 3
+bristles = 22
+spread = 0
+stiffness = 0.97
+capacity = 1.0
+clumping = 0.05
+wobble = 0.03
+softness = 0.08
+
+[brushes.plane]
+width = 122
+bristles = 540
+spread = 0.03
+stiffness = 0.94
+capacity = 1.0
+clumping = 0.16
+wobble = 0.06
+softness = 0.03
+
+[brushes.cloud]
+width = 95
+bristles = 800
+spread = 0.05
+stiffness = 0.58
+capacity = 1.0
+clumping = 0.18
+wobble = 0.18
+softness = 1.0
+
+[brushes.wash]
+width = 138
+bristles = 1220
+spread = 0.02
+stiffness = 0.99
+capacity = 1.0
+clumping = 0.0
+wobble = 0.0
+softness = 0.0
