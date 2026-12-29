@@ -4,7 +4,7 @@ Paint textures from a text file. Choose the brushes, pigments and paint behaviou
 
 ![Blue, lemon and carmine mixed on the canvas with a soft mop and a split brush](renders/pigment/current.png)
 
-[Download Nighthawk](https://github.com/Southclaws/nighthawk/releases/latest) · [Strokes for this painting](examples/pigment/current.nh) · [New in 1.2](#new-in-12) · [Texture gallery](#forest-and-mineral-surfaces) · [Offline guide](docs/materials.md)
+[Paint in the browser](https://southclaws.github.io/nighthawk/) · [Download Nighthawk](https://github.com/Southclaws/nighthawk/releases/latest) · [Strokes for this painting](examples/pigment/current.nh) · [New in 1.2](#new-in-12) · [Texture gallery](#forest-and-mineral-surfaces) · [Offline guide](docs/materials.md)
 
 ## Install
 
@@ -308,6 +308,20 @@ Wrapping works at the bristle level. Consider drawing order across the seam, esp
 ## Painting studies
 
 [Last light](renders/vesper.png) and [Moonrise](renders/moonrise.png) use [the same strokes](examples/vesper.nh). The [moonrise config](examples/moonrise.toml) changes only the ground and pigments. Compare [the original brush with the current one](renders/comparison.png) or inspect the [lit surface](renders/vesper-lit.png).
+
+## Browser studio
+
+[Paint on Eyrie](https://southclaws.github.io/nighthawk/) with a mouse, pen or touch. Open the brush menu to vary width and contact. **Code** shows the strokes as a replayable script. Use the [palette](examples/eyrie/nighthawk.toml) to render them on paper, or save a PNG of the whole scene in the browser.
+
+The [Pages build](.github/pages.py) repaints the [landscape](examples/eyrie/eyrie.nh) with the CLI. A WebAssembly worker paints up to 50 strokes on a transparent layer at half the design resolution. Paint mixes within that layer. The landscape underneath stays dry.
+
+To serve the site locally, install Rust, Python 3 and the WebP tools (`cwebp`), then run these commands from the repository root.
+
+```sh
+rustup target add wasm32-unknown-unknown
+python3 -B .github/pages.py
+python3 -m http.server 8080 --directory dist/pages
+```
 
 ## Renderer
 

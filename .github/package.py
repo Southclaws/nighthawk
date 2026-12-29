@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 
-def notices():
+def notices(target=None):
     yield """For the Rust standard library and its dependencies, see LICENSES/COPYRIGHT-library.html.
 For the full Mixbox terms, see LICENSES/Mixbox-2.0.0.txt.
 
@@ -22,11 +22,11 @@ Attribution-NonCommercial 4.0 International.
 https://creativecommons.org/licenses/by-nc/4.0/
 """
 
-    # Read notices from the actual dependency versions built for this host.
-    tree = subprocess.check_output(
-        ["cargo", "tree", "--locked", "-e", "normal", "--prefix", "none", "--format", "{p}", "--no-dedupe"],
-        text=True,
-    ).splitlines()
+    # Read notices from the actual dependency versions built for the selected target.
+    command = ["cargo", "tree", "--locked", "-e", "normal", "--prefix", "none", "--format", "{p}", "--no-dedupe"]
+    if target:
+        command.extend(["--target", target])
+    tree = subprocess.check_output(command, text=True).splitlines()
     dependencies = {line.split(" (")[0] for line in tree}
     if "mixbox v2.0.0" not in dependencies:
         raise RuntimeError("Review the Mixbox attribution and bundled license for the new dependency set")

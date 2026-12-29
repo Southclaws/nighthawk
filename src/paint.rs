@@ -1,5 +1,7 @@
 mod composite;
 pub mod soften;
+#[cfg(target_arch = "wasm32")]
+mod web;
 
 use crate::{
     brush::{Hair, Tool, patch},
@@ -867,6 +869,7 @@ pub struct Checkpoint<const N: usize> {
     seed: u64,
     textured: bool,
     snapshot: Option<Replay<N>>,
+    transparent: bool,
 }
 
 impl<const N: usize> Checkpoint<N> {
@@ -903,7 +906,15 @@ impl<const N: usize> Checkpoint<N> {
         if !same || self.snapshot.is_none() {
             self.prefix.clear();
             self.snapshot = None;
-            self.snapshot = Some(Replay::new(c, p, scale, None));
+            let mut initial = Replay::new(c, p, scale, None);
+            if self.transparent {
+                for pixel in &mut initial.canvas.pixels {
+                    pixel.base = Vec3::ZERO;
+                    pixel.base_alpha = 0.;
+                }
+            }
+
+            self.snapshot = Some(initial);
             self.seed = p.seed;
             self.textured = textured;
         } else {

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nighthawk — A programmable painting engine</title>
+    <meta
+      name="description"
+      content="Paint with code. Try Nighthawk’s oil brushes in your browser, explore the stroke files and install the CLI for macOS, Linux and Windows."
+    />
+    <meta name="theme-color" content="#fcf7ea" />
+    <meta property="og:image" content="https://southclaws.github.io/nighthawk/eyrie.webp" />
+    <link rel="icon" href="hawk.svg" />
+    <link rel="preload" href="eyrie.webp" as="image" />
+    <link rel="preload" href="fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M15 5V4q0-1-2-1H5Q3 3 3 5v8q0 2 2 2" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L21 5" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" /></symbol>
+      <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M15 3 9 21" /></symbol>
+      <symbol id="paint" viewBox="0 0 24 24">
+        <path d="M9 14C11 10 20 1 22 2S15 15 11 16M9 14C3 12 6 19 2 21Q12 22 11 16Z" />
+      </symbol>
+      <symbol id="undo" viewBox="0 0 24 24">
+        <path d="M4 4v7h7M4 11c4-10 17-6 17 2a8 8 0 0 1-13 6" />
+      </symbol>
+      <symbol id="clear" viewBox="0 0 24 24">
+        <path d="M3 6h18M9 3h6M5 6l1 15h12l1-15M10 10v7m4-7v7" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="M6 3v18l15-9Z" stroke="none" fill="currentColor" />
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.58.1.8-.25.8-.56v-2.16c-3.22.69-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.2 1.77 1.2 1.04 1.78 2.72 1.27 3.38.97.11-.75.41-1.26.74-1.55-2.57-.29-5.28-1.28-5.28-5.73 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.12-3.08 0 0 .98-.31 3.19 1.19a11.07 11.07 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08.75.81 1.2 1.85 1.2 3.12 0 4.46-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.16c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+    </svg>
+    <main>
+      <section class="hero" id="studio" aria-labelledby="title">
+        <div class="landscape">
+          <img
+            src="eyrie.webp"
+            alt="A traveller in a vermilion cloak watches the sun sink behind a valley of pines"
+            draggable="false"
+            fetchpriority="high"
+          />
+          <canvas
+            id="canvas"
+            width="800"
+            height="470"
+            aria-label="Live canvas. Draw with a pointer or try a sample stroke using the brush menu."
+          ></canvas>
+          <span id="cursor"></span>
+        </div>
+        <header>
+          <a href="#studio" aria-label="Nighthawk home"><img class="logo" src="hawk.svg" alt="" /></a>
+          <nav aria-label="Main">
+            <a href="#gallery">Gallery</a>
+            <a href="https://github.com/Southclaws/nighthawk/blob/main/docs/strokes.md"
+              >Guide <svg><use href="#external" /></svg
+            ></a>
+            <a href="https://github.com/Southclaws/nighthawk"
+              ><svg><use href="#github" /></svg> GitHub</a
+            >
+          </nav>
+        </header>
+        <div class="intro">
+          <h1 id="title">Nighthawk</h1>
+          <p>A programmable painting engine<br />for artists and coding agents.</p>
+          <div class="install" aria-label="Install Nighthawk">
+            <div class="platforms">
+              <button id="unix" aria-pressed="true">macOS / Linux</button>
+              <button id="windows" aria-pressed="false">Windows</button>
+              <a href="https://github.com/Southclaws/nighthawk/releases/latest"
+                >Download binaries <svg><use href="#external" /></svg
+              ></a>
+            </div>
+            <button id="command" title="Copy install command">
+              <code>curl -fsSL https://southclaws.github.io/nighthawk/install.sh | bash</code>
+              <svg><use href="#copy" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="invitation">
+          <span>Paint anywhere</span>
+          <svg viewBox="0 0 83 40"><path d="M2 25Q28 -4 78 18M62 5Q74 14 79 18L59 24" /></svg>
+        </div>
+        <div class="tools" role="group" aria-label="Paint controls">
+          <div class="brush">
+            <button id="brush" aria-label="Brush settings" aria-expanded="false" aria-controls="settings">
+              <svg><use href="#paint" /></svg><span>Bristle</span>
+              <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" /></svg>
+            </button>
+            <div id="settings" hidden>
+              <label
+                >Brush
+                <select id="tip">
+                  <option value="bristle">Bristle</option>
+                  <option value="knife">Knife</option>
+                  <option value="cloud">Cloud</option>
+                  <option value="tip">Fine</option>
+                </select></label
+              >
+              <label
+                >Width <input id="width" type="range" min="3" max="110" value="54" /><output for="width"
+                  >54</output
+                ></label
+              >
+              <label
+                >Contact <input id="contact" type="range" min="5" max="100" value="83" /><output
+                  for="contact"
+                  >83%</output
+                ></label
+              >
+              <button id="sample">
+                <svg><use href="#paint" /></svg> Try a stroke
+              </button>
+            </div>
+          </div>
+          <div class="colors" role="group" aria-label="Pigment"></div>
+          <div class="edits">
+            <button id="back" aria-label="Undo stroke" title="Undo stroke" disabled>
+              <svg><use href="#undo" /></svg>
+            </button>
+            <button id="clearAll" aria-label="Clear strokes" title="Clear strokes" disabled>
+              <svg><use href="#clear" /></svg>
+            </button>
+          </div>
+          <button id="source" title="View stroke code" aria-label="View stroke code">
+            <svg><use href="#code" /></svg><span>Code</span>
+          </button>
+        </div>
+        <a class="explore" href="#gallery"
+          ><svg><use href="#down" /></svg> Gallery</a
+        >
+        <button
+          id="focus"
+          title="Toggle canvas only"
+          aria-label="Toggle canvas only"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></svg>
+        </button>
+        <p id="notice" role="status"></p>
+      </section>
+      <section id="gallery" aria-labelledby="gallery-title">
+        <div class="heading">
+          <h2 id="gallery-title">Painted with Nighthawk</h2>
+          <p>
+            Each painting starts with a text file. Open its strokes, change the palette and render your
+            own version.
+          </p>
+        </div>
+        <div id="works"></div>
+        <a class="more" href="https://github.com/Southclaws/nighthawk/tree/main/examples"
+          >Browse all examples <svg><use href="#external" /></svg
+        ></a>
+      </section>
+    </main>
+    <footer>
+      <a href="#studio"><img src="hawk.svg" alt="" />Nighthawk</a>
+      <p>
+        For non-commercial use. Includes <a href="https://github.com/scrtwpns/mixbox">Mixbox 2.0</a> by
+        Secret Weapons under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
+      </p>
+      <a href="notices.txt">Notices</a>
+    </footer>
+    <dialog id="script" aria-labelledby="script-title">
+      <button class="close" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="script-title">Your strokes</h2>
+      <p>
+        Copy this script into <code>study.nh</code> and save the
+        <a href="nighthawk.toml" download>matching palette</a> beside it. Run
+        <code>nighthawk render study.nh</code> to paint the strokes on paper. Save a PNG to keep the
+        landscape too.
+      </p>
+      <pre tabindex="0"></pre>
+      <div class="actions">
+        <button id="copyScript">
+          <svg><use href="#copy" /></svg> Copy code
+        </button>
+        <button id="save" title="Save the landscape and your strokes">
+          Save PNG <svg><use href="#down" /></svg>
+        </button>
+      </div>
+      <a href="eyrie.nh" download>Download the original landscape (.nh)</a>
+    </dialog>
+    <dialog id="viewer" aria-labelledby="art-title">
+      <button class="close" aria-label="Close">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="media"></div>
+      <div class="art-caption">
+        <h2 id="art-title"></h2>
+        <a>Stroke file</a><a>Palette</a>
+      </div>
+    </dialog>
+  </body>
+</html>
