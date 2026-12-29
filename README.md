@@ -6,9 +6,42 @@ Paint textures from a text file. Choose the brushes, pigments and paint behaviou
 
 [Download Nighthawk](https://github.com/Southclaws/nighthawk/releases/latest) · [Strokes for this painting](examples/pigment/current.nh) · [New in 1.2](#new-in-12) · [Texture gallery](#forest-and-mineral-surfaces) · [Offline guide](docs/materials.md)
 
+## Install
+
+Nighthawk runs locally on the CPU. The bundled [Mixbox pigment engine](#dependency-licenses) is for **non-commercial use**.
+
+**macOS and Linux** · [Read the Bash installer](install.sh)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Southclaws/nighthawk/main/install.sh | bash
+```
+
+**Windows x64** · [Read the PowerShell installer](install.ps1)
+
+```powershell
+irm https://raw.githubusercontent.com/Southclaws/nighthawk/main/install.ps1 | iex
+```
+
+Both commands install the latest release for your user. Run the same command to update. The installer checks the archive against the release's `SHA256SUMS` and runs the new CLI before replacing an existing copy.
+
+On macOS and Linux the executable goes in `~/.local/bin`. Follow the printed PATH instructions if needed. On Windows it goes in `%LOCALAPPDATA%\Programs\Nighthawk\bin` and the installer updates PATH for this PowerShell session and future terminals.
+
+Set `NIGHTHAWK_VERSION` to a release tag such as `v1.2` to pin a version. Set `NIGHTHAWK_INSTALL` to an absolute directory to choose a different installation root. The installer puts the executable under `bin` and the editable examples, palettes, manual and licenses under `share/nighthawk/<tag>`. Reinstalling the same version keeps your edits.
+
 ## Make your first texture
 
-Download and extract the archive for your machine. The CLI runs locally on the CPU. Each archive includes the example paintings as editable scripts, the brushes and palettes, and the manual. The bundled [Mixbox pigment engine](#dependency-licenses) is for **non-commercial use**.
+Run these commands in a fresh directory with Nighthawk on PATH.
+
+```sh
+nighthawk --version
+nighthawk init
+nighthawk render study.nh -o sea.png --height relief.png
+nighthawk guide examples
+```
+
+### Manual download
+
+[Download the archive](https://github.com/Southclaws/nighthawk/releases/latest) for your machine and extract it. Each archive includes the example paintings as editable scripts, the brushes and palettes, and the manual.
 
 | Platform | Choose the archive ending in |
 | --- | --- |

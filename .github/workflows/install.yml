@@ -1,0 +1,58 @@
+name: Install
+
+on:
+  push:
+    paths: [install.sh, install.ps1, .github/workflows/install.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and update from Windows PowerShell
+        shell: powershell
+        run: |
+          $env:NIGHTHAWK_INSTALL = Join-Path $env:RUNNER_TEMP 'Paint tools'
+          $installer = Get-Content -Raw install.ps1
+          $env:NIGHTHAWK_VERSION = 'v1.1.1'
+          Invoke-Expression $installer
+          if ((nighthawk --version) -ne 'nighthawk 1.1.1') {
+              throw 'The pinned version is not on PATH.'
+          }
+
+          Remove-Item Env:NIGHTHAWK_VERSION
+          Invoke-Expression $installer
+          foreach ($scope in 'User', 'Process') {
+              $entries = [Environment]::GetEnvironmentVariable('Path', $scope) -split ';'
+              if (@($entries -eq "$env:NIGHTHAWK_INSTALL\bin").Count -ne 1) {
+                  throw "Expected one Nighthawk entry in $scope PATH."
+              }
+          }
+
+          nighthawk guide examples
+          if ($LASTEXITCODE -ne 0) {
+              throw 'The updated CLI could not open the example guide.'
+          }
+
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and preserve edited studies on reinstall
+        run: |
+          export NIGHTHAWK_INSTALL="$RUNNER_TEMP/Paint tools"
+          export NIGHTHAWK_VERSION=v1.2
+          bash < install.sh
+          cd "$NIGHTHAWK_INSTALL/share/nighthawk/v1.2"
+          "$NIGHTHAWK_INSTALL/bin/nighthawk" check examples/marks/headland.nh -c examples/marks/oils.toml
+          echo '# Edited palette' >> nighthawk.toml
+          bash < "$GITHUB_WORKSPACE/install.sh"
+          grep -Fx '# Edited palette' nighthawk.toml
