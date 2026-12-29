@@ -4,7 +4,7 @@ Paint textures from a text file. Choose the brushes, pigments and paint behaviou
 
 ![Blue, lemon and carmine mixed on the canvas with a soft mop and a split brush](renders/pigment/current.png)
 
-[Download Nighthawk](https://github.com/Southclaws/nighthawk/releases/latest) · [Strokes for this painting](examples/pigment/current.nh) · [Texture gallery](#forest-and-mineral-surfaces) · [Offline guide](docs/materials.md)
+[Download Nighthawk](https://github.com/Southclaws/nighthawk/releases/latest) · [Strokes for this painting](examples/pigment/current.nh) · [New in 1.2](#new-in-12) · [Texture gallery](#forest-and-mineral-surfaces) · [Offline guide](docs/materials.md)
 
 ## Make your first texture
 
@@ -38,7 +38,76 @@ Use the colour and height maps in a material. The preview lets you inspect the b
 
 To use `nighthawk` from other directories, put the executable on your PATH. Then run `nighthawk init study` to create a fresh canvas and a matching script.
 
-## New in 1.1 · Meridian
+## New in 1.2
+
+Start a painting with `nighthawk 1.2` before the seed. Keep the brush loaded for long strokes and vary how much of the canvas it touches. Press a palette knife into a cliff, drag colour across dry paint or reflect an entire layer in water. Run `nighthawk guide examples` for [recipes and matching palettes](docs/examples.md).
+
+### Six brush studies
+
+These [editable studies](examples/marks) share [one brush library](examples/marks/oils.toml). Click a title to open the strokes.
+
+| [Brush tips](examples/marks/tips.nh) | [Contact ramps](examples/marks/contact.nh) |
+| --- | --- |
+| ![Five tips pressed and dragged under side lighting](renders/marks/tips-lit.png) | ![Three strokes with constant, falling and rising contact](renders/marks/contact.png) |
+| Press a flat, square, angled, knife or worn tip with `dab`. Compare the missing bristles at two angles. | Let one stroke break up gradually. Reverse the ramp on a glaze. |
+| **[Dry blending](examples/marks/blend.nh)** | **[Arcs](examples/marks/arcs.nh)** |
+| ![Four rows of swatches with different dry blending distances](renders/marks/blend.png) | ![Fine arcs of light over the clouds](renders/marks/arcs.png) |
+| Compare the untouched stripes with short, long and textured pulls across dry colour. | Fade a luminous arc with `opacity 1 -> 0.23` while keeping pressure fixed. |
+| **[Headland](examples/marks/headland.nh)** | **[Soundings](examples/marks/soundings.nh)** |
+| ![Pines on a cliff above a golden sea](renders/marks/headland.png) | ![A ferry and its rippled reflection](renders/soundings.png) |
+| Scatter scaled pines along a cliff. Use nested clips to confine the sunset reflection. | Light one edge of a cloud with `contact across 1 0.18`. Break up the reflection with clipped stamps. |
+
+From the extracted archive, render Headland and isolate its water. When building from source, substitute `./target/release/nighthawk` for `./nighthawk`.
+
+```sh
+./nighthawk check examples/marks/headland.nh -c examples/marks/oils.toml
+./nighthawk render examples/marks/headland.nh -c examples/marks/oils.toml -o coast.png
+./nighthawk render examples/marks/headland.nh -c examples/marks/oils.toml --section water -o water.png
+```
+
+### Sirocco and Sea mist · tileable materials
+
+| [Sirocco](examples/tiles/sirocco.nh) · [Palette](examples/tiles/sirocco.toml) | [Sea mist](examples/fields/sea-mist.nh) · [Palette](examples/fields/oils.toml) |
+| --- | --- |
+| ![Teal cloth with faded stripes and frayed threads](renders/tiles/sirocco.png) | ![Broken crests of pale paint over blue-green oils](renders/fields/sea-mist.png) |
+
+Sirocco uses a single weave across all the dyes. Change a band width in the script and the threads still align. Compare the raised fibres in `relief.png` with the pigment values in `maps/height.png` and `maps/roughness.png`. Sea mist uses a full brush with low contact to pick out individual flecks of light.
+
+```sh
+./nighthawk render examples/tiles/sirocco.nh -c examples/tiles/sirocco.toml -o cloth.png --height relief.png --material maps
+./nighthawk render examples/fields/sea-mist.nh -c examples/fields/oils.toml -o mist.png
+```
+
+### Lochan · reflections and atmosphere
+
+![Sunlit mountain ridges, pine silhouettes and their reflections on a Scottish loch](renders/lochan.png)
+
+[Lochan](examples/lochan.nh) uses [three brushes](examples/lochan.toml). A single height parameter controls the width and branch count of each fir. The water reuses three layers, then softens the reflection before painting the ripples. Try changing the blur radius while keeping the shore sharp.
+
+```sh
+./nighthawk render examples/lochan.nh -c examples/lochan.toml -o lochan.png
+./nighthawk render examples/lochan.nh -c examples/lochan.toml --watch -o live.png
+```
+
+Save the script to repaint. Edit the last few strokes to reuse the in-memory checkpoint. Use Ctrl-C to stop. The [stroke guide](docs/strokes.md) covers gradients, layer transforms, brush volume and arithmetic.
+
+### Dry brushing
+
+To leave gaps across a long stroke, keep the brush full and reduce `contact`. Use `opacity` to lower colour strength while keeping the paint ridges. For a broken film without relief, combine `contact` with `glaze`. Each new load resets both controls.
+
+```text
+nighthawk 1.2
+seed 42
+brush broad width 115
+load chalk 1
+opacity 0.65
+contact 0.82 -> 0.28
+stroke 85 410 0.5 -> 360 352 1 -> 900 438 0.34
+```
+
+Try this with the `nighthawk init` palette. The canvas keeps the same tooth between layers. In the artist's TOML, `grain` controls the contrast and optional `tooth_scale` controls the size of the texture. See the [stroke guide](docs/strokes.md) for details.
+
+## Meridian · painted metal
 
 ![Painted brass compass rose in a worn blue-green plate](renders/meridian.png)
 
@@ -51,10 +120,10 @@ To use `nighthawk` from other directories, put the executable on your PATH. Then
 
 One pass writes colour, the physical brush relief and three 16-bit maps in `maps/`. The dark incisions sit low in `maps/height.png`, even where the brush left a ridge in `relief.png`. Use the maps as linear data. [Configure up to six channels](docs/config.md#optional-material-channels) for your own materials.
 
-**Start new scripts with `nighthawk 1.1` above the seed.** Each mark gets its own random variation. An unrelated stroke no longer reshuffles the painting. Wet pickup, brush depletion and the order of identical instructions still matter. Unversioned files and `nighthawk 1.0` retain the original random sequence. Adding the header to existing art changes the result.
+**Keep the original header when editing older artwork.** In 1.2, brush widths from 1 to 3 pixels ease from linear coverage into normal spread. Earlier headers keep their original width response. The 1.1 and 1.2 headers share the same random sequence. Each mark gets its own random variation. An unrelated stroke no longer reshuffles the painting. Wet pickup, brush depletion and the order of identical instructions still matter. Unversioned files and `nighthawk 1.0` retain the original random sequence. Adding the header to existing art changes the result.
 
 - Use `glaze 0.2` after a full load for a translucent shadow. Use `line` for cracks, `dot` for pits, and `stroke closed` for loops.
-- Put a reusable detail in a `define` block and place it by name. Try `load pick(sea deep salt) 1` to vary colour in a repeat. Use the header `nighthawk 1.1.1` to require the new selectors and retain 1.1 randomness. Try `mix pick(umber mist) 0.2` for a subtle tint and `fade pick(bronze honey) 190` to vary the destination. Each command independently chooses one pigment and its material values per pass. See the [stroke guide](docs/strokes.md).
+- Put a reusable detail in a `define` block and place it by name. Try `load pick(sea deep salt) 1` to vary colour in a repeat. Version 1.1.1 and later also support selectors in `mix` and `fade`. Try `mix pick(umber mist) 0.2` for a subtle tint and `fade pick(bronze honey) 190` to vary the destination. Each command independently chooses one pigment and its material values per pass. See the [stroke guide](docs/strokes.md).
 - Trace a mark with `who`, isolate it with `render --until LINE --crop X Y W H`, draft with `--scale 0.5`, then repaint at `--scale 2`. [Export guide](docs/materials.md).
 
 ## Hand the executable to an agent
@@ -63,6 +132,7 @@ Start with `nighthawk --help`. The executable includes an [offline workflow](doc
 
 ```sh
 nighthawk guide
+nighthawk guide examples
 nighthawk guide strokes
 nighthawk guide config
 nighthawk guide materials
@@ -76,9 +146,9 @@ nighthawk check -c palette.toml first.nh
 nighthawk render -c palette.toml first.nh -o first.png --lit preview.png
 ```
 
-Without a palette, run `nighthawk init study` to create `study/nighthawk.toml` and `study/study.nh`. Run the painting commands from that folder. The initial pair uses Deep with the 1.1 random sequence.
+Without a palette, run `nighthawk init study` to create `study/nighthawk.toml` and `study/study.nh`. Run the painting commands from that folder. The starter paints Sea mist with the 1.2 header.
 
-For Codex, the local skill lives in this project. In another project run `nighthawk skill` to review the instructions and `nighthawk skill --install` from the project root to create `.agents/skills/nighthawk/SKILL.md`. Invoke it with `$nighthawk`. Both setup commands preserve existing files. The agent still needs access to the executable.
+For Codex, the local skill lives in this project. In another project run `nighthawk skill` to review the instructions and `nighthawk skill --install` from the project root to create `.agents/skills/nighthawk/SKILL.md`. Invoke it with `$nighthawk`. Both setup commands preserve existing files. For an existing installation, compare `nighthawk skill` with the project copy before merging updates. The agent still needs access to the executable.
 
 ## Wet pigment studies
 
@@ -153,6 +223,7 @@ The first blue pass dries as it travels. The second uses a fresh load, then `rew
 Use the [repository palette](nighthawk.toml) and save this as `study.nh` in the repository root. Try changing `dry 0.2` to `dry 1` and watch how far the blue-green travels through the gold.
 
 ```text
+nighthawk 1.2
 seed 9
 brush flat
 repeat 8 offset 0 72 jitter 16 {
@@ -209,11 +280,11 @@ Wrapping works at the bristle level. Consider drawing order across the seam, esp
 
 The CPU renderer samples curved paths at subpixel intervals. Each bristle carries its own load and pigment mixture. Pressure changes contact and spread, and the grain breaks up the mark. A pixel has a dry background and a wet film. Wet paint mixes in Mixbox pigment space and transfers onto passing bristles. Drying preserves the visible colour while making the underlying layer less available for mixing.
 
-By default, colour is an unlit RGB PNG. The optional `--lit` preview shades accumulated paint and wet highlights separately. Optional height is a compressed 8-bit grayscale measure of deposited paint, with black for untouched pixels. It is a relative artistic control, without physical units. The model approximates oil paint. It has no fluid solver or wall-clock evaporation. A 1024² canvas uses about 72 MiB for pixel state, or 120 MiB with material channels. The limit is 16 megapixels. The parser also bounds nested repeats and estimated rendering work.
+By default, colour is an unlit RGB PNG. The optional `--lit` preview shades accumulated paint and wet highlights separately. Optional height is a compressed 8-bit grayscale measure of deposited paint, with black for untouched pixels. It is a relative artistic control, without physical units. The model approximates oil paint. It has no fluid solver or wall-clock evaporation. A 1024² canvas uses about 80 MiB for pixel state, or 128 MiB with material channels. The limit is 16 megapixels. The parser also bounds nested repeats and estimated rendering work.
 
 ## Releases
 
-Run `cargo test --release --locked` for the CLI behaviour tests. To publish, update the package version in Cargo.toml and Cargo.lock, then push a matching tag such as `v1.1` for `1.1.0`. The [release workflow](.github/workflows/release.yml) tests each native build, renders a painting from the packaged examples and publishes archives with SHA-256 checksums.
+Run `cargo test --release --locked` for the CLI behaviour tests. To publish, update the package version in Cargo.toml and Cargo.lock, then push a matching tag such as `v1.2` for `1.2.0`. The [release workflow](.github/workflows/release.yml) tests each native build, renders a painting from the packaged examples and publishes archives with SHA-256 checksums.
 
 ## Dependency licenses
 

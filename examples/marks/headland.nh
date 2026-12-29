@@ -1,0 +1,201 @@
+# Last light • the headland above the strait
+nighthawk 1.2
+seed 472
+
+define isle colour {
+    clip push -98 1 -> -60 -8 -> -44 -17 -> -31 -15 -> -7 -34 -> 19 -32 -> 36 -14 -> 79 -7 -> 97 2
+    brush cloud width 136
+    load $colour 1
+    line -120 -6 1 -> 120 -6 1
+    clip pop
+}
+define pine shade {
+    brush thread width 2
+    load $shade 1
+    line 0 4 1 -> -1 -80 0.5
+    brush knife width 23
+    load $shade 1
+    dab -3 -68 0.59 -59
+    dab 1 -60 0.81 64
+    dab -7 -52 1 -45
+    dab 8 -48 0.9 44
+    dab -7 -45 1 -21
+    brush angled width 29
+    load $shade 1
+    dab -9 -34 1 -15
+    dab 9 -31 0.84 41
+    brush knife width 48
+    load $shade 1
+    dab -2 -25 1 -12
+    dab -3 -18 1 9
+    brush flat width 25
+    load $shade 1
+    dab 0 -43 0.88 90
+    brush angled width 14
+    load $shade 1
+    repeat 9 ellipse 3 4 along -1 -72 -> 3 -51 -> -7 -42 -> 9 -30 -> -5 -15 {
+        dab 0 0 rand(0.48..1) rand(-64..43)
+    }
+}
+
+section sky {
+    brush cloud width 318
+    repeat 7 offset 152 0 {
+        load lake 1
+        fade mist 284
+        line -16 -70 0.95 -> -11 278 0.98
+    }
+    dry 1
+    brush cloud width 261
+    load sun 1
+    fade salt 540
+    glaze 0.74
+    stroke 920 225 0.72 -> 534 240 0.95 -> 39 271 0.55 -> -110 229 0.34
+    dry 1
+    brush cloud width 260
+    load sun 1
+    glaze 0.5
+    stroke 441 201 0.54 -> 604 186 1 -> 752 196 0.5
+    dry 1
+    brush cloud width 117
+    load salt 1
+    dot 594 182 1
+    dry 1
+    brush hog width 86
+    repeat 13 ellipse 328 40 {
+        load pick(mist jade salt) 1
+        contact 0.77
+        glaze 0.22
+        stroke -37 64 0.12 -> 114 70 0.6 -> 297 94 0.36 -> 405 111 0.06
+    }
+    brush knife
+    repeat 38 ellipse 395 52 {
+        brush knife width rand(44..196)
+        load pick(salt salt mist) 1
+        glaze rand(0.15..0.53)
+        angle rand(-6..4)
+        dab 502 173 rand(0.14..0.45)
+    }
+    dry 1
+    brush thread width 1.4
+    load deep 1
+    repeat 3 offset 42 -15 jitter 3 {
+        stroke 343 154 0.18 -> 349 154 1 -> 354 158 1 -> 361 154 0.86 -> 369 154 0.12
+    }
+    isle at 100 229 mist
+}
+section water {
+    clip -1 233 -> 842 233 -> 842 480 -> -1 480
+    brush cloud width 281
+    repeat 6 offset 158 0 {
+        load jade 1
+        fade deep 310
+        line 20 171 1 -> 32 508 1
+    }
+    dry 1
+    repeat 145 ellipse 440 97 {
+        brush flat width rand(18..270)
+        load pick(mist deep jade) 1
+        glaze rand(0.13..0.48)
+        angle rand(-3..4)
+        dab 389 319 rand(0.065..0.19)
+    }
+    clip push ragged 8 579 229 -> 616 230 -> 717 480 -> 459 480
+    brush hog width 80
+    load sun 1
+    contact 0.5
+    glaze 0.54
+    stroke 596 212 0.45 -> 583 388 0.91 -> 572 470 1
+    repeat 146 ellipse 80 127 {
+        brush knife width rand(39..295)
+        load pick(sun sun salt rust) 1
+        opacity rand(0.35..1)
+        angle rand(-3..3)
+        dab 591 342 rand(0.06..0.22)
+    }
+    clip pop
+    clip off
+    dry 1
+    isle at 738 247 jade scale 1.77 1.6
+    clip push 565 249 -> 632 234 -> 661 220 -> 683 223 -> 726 193 -> 772 196 -> 801 225 -> 840 232 -> 840 250
+    brush hog width 39
+    load lake 1
+    contact 0.78
+    glaze 0.61
+    stroke 637 246 0.3 -> 726 223 1 -> 779 220 0.82 -> 857 240 0.48
+    clip pop
+    isle at 397 246 lake scale 0.69 0.46
+    isle at 58 281 lake scale 2.3 2.1
+    dry 1
+    brush thread width 1.5
+    repeat 55 ellipse 420 36 {
+        load pick(mist salt jade) 1
+        opacity 0.63 -> 0
+        line 362 279 rand(0.4..1) -> 431 279 rand(0.2..0.7)
+    }
+    brush cloud width 36
+    blend 0.55 distance 14 grain 0.68
+    line 52 249 0.3 -> 431 246 1 -> 841 247 0.35
+}
+section headland {
+    clip ragged 3 -10 260 -> 94 285 -> 246 316 -> 301 341 -> 425 360 -> 442 411 -> 502 427 -> 519 480 -> -20 480
+    brush cloud width 320
+    load deep 1
+    line -115 365 1 -> 672 395 1
+    dry 1
+    repeat 81 ellipse 280 87 {
+        brush angled width rand(40..195)
+        load pick(earth deep deep lake) 1
+        angle rand(49..97)
+        pressure rand(0.32..0.94)
+        dab 223 409
+    }
+    brush rake width 139
+    repeat 14 ellipse 216 45 {
+        load pick(lake deep earth) 1
+        contact 0.48
+        opacity 0.8 -> 0
+        stroke 183 350 0.73 -> 216 447 0.48
+    }
+    clip push ragged 5 -1 240 -> 456 323 -> 445 383 -> 0 355
+    repeat 130 ellipse 255 91 {
+        brush knife width rand(40..217)
+        load pick(earth rust sun jade) rand(0.56..1)
+        contact rand(0.5..1)
+        angle rand(-15..21)
+        dab 211 325 rand(0.22..0.89)
+    }
+    clip pop
+    clip off
+    dry 1
+    brush hog width 105
+    blend 0.46 distance 37 grain 0.62
+    stroke 0 312 0.56 -> 170 340 0.45 -> 420 364 0.09
+    repeat 49 ellipse 20 8 along -10 280 -> 124 299 -> 219 318 -> 288 332 {
+        pine at 0 0 deep scale rand(0.3..0.9) rand(0.4..1.4)
+    }
+    repeat 136 ellipse 116 34 {
+        brush angled width rand(4..19)
+        load pick(deep deep deep lake) 1
+        dab 126 277 rand(0.41..1) rand(-78..22)
+    }
+    pine at 80 300 deep scale 1.85 2.71
+    pine at 177 324 deep scale 1.4 2
+    repeat 96 ellipse 12 10 along 9 297 -> 168 319 -> 330 350 {
+        brush rake width rand(12..52)
+        load pick(deep lake earth) 1
+        dab 0 0 rand(0.36..1) rand(-88..45)
+    }
+    repeat 128 ellipse 12 17 along 0 302 -> 155 327 -> 273 342 -> 428 371 {
+        brush knife width rand(9..69)
+        load pick(deep deep earth rust sun) 1
+        angle rand(-35..27)
+        dab 0 0 rand(0.32..1)
+    }
+    brush thread width 1.4
+    repeat 115 ellipse 11 11 along 50 323 -> 129 344 -> 270 354 -> 394 366 {
+        load pick(sun salt sun rust) 1
+        opacity 0.95 -> 0.1
+        line 0 0 1 -> rand(5..25) rand(-3..6) 0.22
+    }
+}

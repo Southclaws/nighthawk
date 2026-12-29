@@ -1,14 +1,15 @@
 use crate::{
-    config::{Brush, Medium},
-    paint::{Painting, Pigment, mix},
+    config::{Brush, Footprint, Medium},
+    paint::{Deposition, DrySample, Painting, Pigment, mix},
     script::{Ink, Point, Stroke},
 };
-use glam::Vec2;
+use glam::{Mat2, Vec2};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 
 const STEP: f32 = 0.82;
 
+#[derive(Clone)]
 pub struct Hair<const N: usize> {
     offset: f32,
     lag: f32,
@@ -36,6 +37,7 @@ impl<const N: usize> Hair<N> {
 }
 
 // A small tuft shares a root, bends together and skips as a unit.
+#[derive(Clone)]
 struct Tuft<const N: usize> {
     root: f32,
     lag: f32,
@@ -43,20 +45,30 @@ struct Tuft<const N: usize> {
     hairs: Vec<Hair<N>>,
 }
 
+#[derive(Clone)]
 pub struct Tool<const N: usize> {
     brush: Brush,
+    linear_weight: f32,
     tufts: Vec<Tuft<N>>,
     mobility: f32,
     mode: Mode<N>,
-    glaze: Option<f32>,
+    pub deposition: Deposition,
     scale: f32,
     rng: ChaCha8Rng,
+    tip_seed: u32,
 }
 
+#[derive(Clone)]
 enum Mode<const N: usize> {
     Paint,
     Fade(Pigment<N>),
-    Soften(f32),
+    Soften(f32, Option<(f32, f32)>),
+    Blend {
+        pickup: f32,
+        refresh: f32,
+        grain: f32,
+        tips: Vec<Option<DrySample<N>>>,
+    },
     Smudge,
 }
 
@@ -81,9 +93,33 @@ pub fn patch(seed: u32, p: Vec2) -> f32 {
     a + (b - a) * t * t * (3. - 2. * t)
 }
 
+// Cross-section of the head at lateral coordinate u in [-1, 1].
+// Presses and travelling hairs use the same chipped edges and missing tufts.
+fn profile(b: Brush, seed: u32, u: f32) -> Option<(f32, f32)> {
+    if b.gaps > 0. && noise(seed, u * 16.) < 1.6 * b.gaps - 1. {
+        return None;
+    }
+    let (back, front) = match b.footprint {
+        Footprint::Classic => {
+            let half = 0.23 + b.softness * ((1. - u * u).max(0.).sqrt() - 0.23);
+            (-half, half)
+        }
+        Footprint::Flat => (-0.28, 0.28),
+        Footprint::Square => (-1., 1.),
+        Footprint::Angled => (0.42 * u - 0.32, 0.42 * u + 0.32),
+        Footprint::Knife => (-0.38 + 0.42 * u, 0.14 - 0.1 * u),
+    };
+    let chip =
+        |id| (0.5 + 0.32 * noise(id, u * 8.) + 0.18 * noise(!id, u * 37.)) * (front - back) * 0.58;
+    let lo = back + b.trailing * chip(seed ^ 0x2547);
+    let hi = front - b.leading * chip(seed ^ 0xa13f);
+    (hi > lo).then_some((lo, hi))
+}
+
 impl<const N: usize> Tool<N> {
-    pub fn new(brush: Brush, rng: &mut ChaCha8Rng, scale: f32) -> Self {
+    pub fn new(brush: Brush, linear_weight: f32, rng: &mut ChaCha8Rng, scale: f32) -> Self {
         let mut rng = ChaCha8Rng::from_rng(rng);
+        let tip_seed = rng.clone().random();
         let mut tufts = vec![];
         let count = brush.bristles;
         let tuft_size = (brush.width.sqrt() * 0.95).clamp(2., 11.) * count as f32 / brush.width;
@@ -115,11 +151,13 @@ impl<const N: usize> Tool<N> {
             start = end;
         }
         Self {
+            tip_seed,
             brush,
+            linear_weight,
             tufts,
             mobility: 1.,
             mode: Mode::Paint,
-            glaze: None,
+            deposition: Deposition::default(),
             scale,
             rng,
         }
@@ -127,7 +165,7 @@ impl<const N: usize> Tool<N> {
 
     pub fn load(&mut self, ink: &Ink, amount: f32) {
         let pigment = Pigment::from_ink(ink);
-        self.glaze = None;
+        self.deposition = Deposition::default();
         self.mode = Mode::Paint;
         self.mobility = 1.;
         for tuft in &mut self.tufts {
@@ -147,17 +185,23 @@ impl<const N: usize> Tool<N> {
         }
     }
 
-    pub fn glaze(&mut self, amount: f32) {
-        self.glaze = Some(amount);
+    pub fn soften(&mut self, amount: f32, options: Option<(f32, f32)>) {
+        self.smudge();
+        self.mode = Mode::Soften(amount, options);
     }
 
-    pub fn soften(&mut self, amount: f32) {
+    pub fn blend(&mut self, pickup: f32, distance: f32, grain: f32) {
         self.smudge();
-        self.mode = Mode::Soften(amount);
+        self.mode = Mode::Blend {
+            pickup,
+            refresh: 1. - (-STEP / distance).exp2(),
+            grain,
+            tips: vec![None; self.brush.bristles],
+        };
     }
 
     pub fn smudge(&mut self) {
-        self.glaze = None;
+        self.deposition = Deposition::default();
         self.mode = Mode::Smudge;
         self.mobility = 1.;
         for tuft in &mut self.tufts {
@@ -182,36 +226,56 @@ impl<const N: usize> Tool<N> {
     }
 
     pub fn needs_coverage(&self) -> bool {
-        self.glaze.is_some() || matches!(self.mode, Mode::Soften(_))
+        self.linear_weight > 0.
+            || self.deposition.needs_coverage()
+            || matches!(self.mode, Mode::Soften(..) | Mode::Blend { .. })
     }
 
     pub fn stroke(&mut self, canvas: &mut Painting<N>, m: &Medium, stroke: &Stroke) {
         let path = &stroke.points;
         let seed = stroke.seed.unwrap_or_else(|| self.rng.random());
-        if matches!(self.mode, Mode::Soften(0.)) {
+        if matches!(
+            self.mode,
+            Mode::Soften(0., _) | Mode::Blend { pickup: 0., .. }
+        ) || (self.deposition.opacity == 0. && self.deposition.opacity_end == 0.)
+            || self.deposition.across == Vec2::ZERO
+            || (self.deposition.contact == 0.
+                && (self.deposition.contact_end == 0. || path.len() == 1))
+        {
             return;
         }
-        if let Mode::Soften(_) = self.mode {
+        if let Mode::Soften(..) = self.mode {
             canvas.begin_soften();
         }
         if path.len() == 1 {
-            self.dot(canvas, m, path[0]);
+            self.impression(canvas, m, path[0], stroke.dab, stroke.axes);
         } else {
             self.trace(canvas, m, stroke, seed);
         }
-        if let Mode::Soften(strength) = self.mode {
-            canvas.finish_soften(strength, self.brush.width);
+        if let Mode::Soften(strength, opts) = self.mode {
+            if let Some((radius, _)) = opts {
+                canvas.soften_area(strength, radius);
+            } else {
+                canvas.finish_soften(strength, self.brush.width);
+            }
         }
     }
 
-    // A single round impression. Visit the disk once rather than approximating
-    // a dot with a tiny path that depends on sampling direction.
-    fn dot(&mut self, canvas: &mut Painting<N>, m: &Medium, p: Point) {
+    fn impression(
+        &mut self,
+        canvas: &mut Painting<N>,
+        m: &Medium,
+        p: Point,
+        dab: bool,
+        axes: Mat2,
+    ) {
         if p.pressure == 0. {
             return;
         }
         let radius = (self.brush.width * p.pressure * 0.5).max(0.5);
-        let reach = radius.ceil() as i32;
+        let inverse = axes.inverse();
+        let extent = (axes.x_axis.abs() + axes.y_axis.abs()).max_element();
+        let reach = ((radius + 0.5) * extent).ceil() as i32;
         let release = STEP / (4. * self.scale + 0.5 * self.brush.width * self.brush.capacity);
         let mut hairs = self
             .tufts
@@ -223,17 +287,55 @@ impl<const N: usize> Tool<N> {
         for y in -reach..=reach {
             for x in -reach..=reach {
                 let delta = Vec2::new(x as f32, y as f32);
-                let edge = (radius + 0.5 - delta.length()).clamp(0., 1.);
+                let local = inverse * delta;
+                if let Mode::Soften(_, Some((_, falloff))) = self.mode {
+                    let amount =
+                        crate::paint::soften::feather(radius - local.length(), falloff * radius);
+                    if amount > 0. {
+                        canvas.contact(p.pos + delta, |px, w, _| px.mark_feather(amount * w));
+                    }
+                    continue;
+                }
+                let edge = if dab {
+                    let across = local.x;
+                    let u = (across / radius).clamp(-1., 1.);
+                    let Some((lo, hi)) = profile(self.brush, self.tip_seed, u) else {
+                        continue;
+                    };
+                    let depth = -local.y;
+                    let inset = (radius - across.abs())
+                        .min(depth - lo * radius)
+                        .min(hi * radius - depth);
+                    index = ((u + 1.) * 0.5 * count as f32) as usize;
+                    index = index.min(count - 1);
+                    let mut strength = (inset + 0.5).clamp(0., 1.);
+                    if self.brush.footprint == Footprint::Knife {
+                        let lip = (hi * radius - depth) / (1.5 * self.scale);
+                        strength *= 0.72 + 1.7 * (1. - lip.abs()).max(0.);
+                    } else {
+                        let fibre = noise(self.tip_seed, u * 38.);
+                        strength *= 0.88 + 0.28 * fibre;
+                    }
+                    strength
+                } else {
+                    (radius + 0.5 - local.length()).clamp(0., 1.)
+                };
                 if edge <= 0. {
                     continue;
                 }
                 let h = &mut hairs[index % count];
                 index += 1;
                 let contact = p.pressure.sqrt() * 1.35 * edge;
-                canvas.contact(p.pos + delta, |px, w| match self.mode {
+                canvas.contact(p.pos + delta, |px, w, _| match self.mode {
                     Mode::Smudge => px.smudge(h, m, contact, w, release),
-                    Mode::Soften(_) => px.mark_soft(contact, w),
-                    _ => px.deposit(h, m, contact, w, self.mobility, self.glaze),
+                    Mode::Soften(..) => px.mark_soft(contact, w),
+                    _ => {
+                        let mut settings = self.deposition;
+                        if settings.across != Vec2::ONE {
+                            settings = settings.at_width(local.x, radius);
+                        }
+                        px.deposit(h, m, contact, w, self.mobility, settings)
+                    }
                 });
             }
         }
@@ -244,8 +346,8 @@ impl<const N: usize> Tool<N> {
         // Sample a Catmull-Rom path at roughly one pixel intervals. Carry distance
         // across segment boundaries so adding a waypoint doesn't leave a blob.
         let decay = if m.drying_distance > 0.
-            && !matches!(self.mode, Mode::Smudge | Mode::Soften(_))
-            && self.glaze.is_none()
+            && !matches!(self.mode, Mode::Smudge | Mode::Soften(..))
+            && self.deposition.glaze.is_none()
         {
             (-STEP / m.drying_distance).exp2()
         } else {
@@ -253,8 +355,13 @@ impl<const N: usize> Tool<N> {
         };
         let mut next = 0.;
         let mut distance = 0.;
+        let initial = self.deposition;
+        let ramp = initial.opacity != initial.opacity_end || initial.contact != initial.contact_end;
+        let total: f32 = path.windows(2).map(|p| p[0].pos.distance(p[1].pos)).sum();
+        let mut along = 0.;
         let mut previous = path[0].pos;
         let mut heading = Vec2::ZERO;
+        let mut from_radius = path[0].pressure * self.brush.width * 0.5;
         let response = STEP / (STEP + self.brush.width * 0.43 * self.brush.softness.powi(3));
         for i in 0..path.len() - 1 {
             let a = if i == 0 && stroke.closed {
@@ -264,6 +371,7 @@ impl<const N: usize> Tool<N> {
             };
             let b = path[i];
             let c = path[i + 1];
+            let span = b.pos.distance(c.pos);
             let d = if i + 2 == path.len() && stroke.closed {
                 path[1].pos
             } else {
@@ -288,12 +396,29 @@ impl<const N: usize> Tool<N> {
                     + (c.pos - b.pos) * (t * t * (3. - 2. * t))
                     + tangent_a * (t * (1. - t) * (1. - t))
                     - tangent_b * (t * t * (1. - t));
+                if let Mode::Soften(_, Some((_, falloff))) = self.mode {
+                    let radius =
+                        (b.pressure + (c.pressure - b.pressure) * t) * self.brush.width * 0.5;
+                    if j == steps || previous.distance(pos) >= radius.max(4.) * 0.5 {
+                        canvas.sweep(previous, pos, from_radius, radius, falloff);
+                        previous = pos;
+                        from_radius = radius;
+                    }
+                    continue;
+                }
                 let delta = pos - previous;
                 let len = delta.length();
                 let dir = delta.normalize_or_zero();
                 while next < len {
                     let u = (j as f32 - 1. + next / len) / steps as f32;
                     let p = b.pressure + (c.pressure - b.pressure) * u;
+                    if ramp {
+                        let t = ((along + span * u) / total).clamp(0., 1.);
+                        self.deposition.opacity =
+                            initial.opacity + (initial.opacity_end - initial.opacity) * t;
+                        self.deposition.contact =
+                            initial.contact + (initial.contact_end - initial.contact) * t;
+                    }
                     if p > 0. {
                         let point = Point {
                             pos: previous + dir * next,
@@ -317,7 +442,9 @@ impl<const N: usize> Tool<N> {
                 next -= len;
                 previous = pos;
             }
+            along += span;
         }
+        self.deposition = initial;
     }
 
     fn dab(
@@ -339,19 +466,25 @@ impl<const N: usize> Tool<N> {
                     * (0.21 * noise(seed ^ 0x3b27, travel * 1.4)
                         + 0.075 * noise(seed ^ 0xac98, travel * 4.3))))
         .clamp(0., 1.);
-        let radius = b.width * 0.5 * (0.07 + 1.09 * pressure) * (1. + b.spread * pressure);
+        let fine_radius = b.width * 0.5 * point.pressure;
+        let classic_radius = b.width * 0.5 * (0.07 + 1.09 * pressure) * (1. + b.spread * pressure);
+        let radius = fine_radius * self.linear_weight + classic_radius * (1. - self.linear_weight);
         let center = point.pos + dir.perp() * b.wobble * sway * radius * 0.26;
         let axis = dir.rotate(Vec2::from_angle(
             point.angle + b.wobble * (0.76 * rock + 0.22 * sway),
         ));
         let bend = (1. - b.stiffness) * pressure;
         let mobility = self.mobility;
-        let smudge = matches!(self.mode, Mode::Smudge | Mode::Soften(_));
+        let smudge = matches!(
+            self.mode,
+            Mode::Smudge | Mode::Soften(..) | Mode::Blend { .. }
+        );
         // Large, absorbent tips carry wet pigment farther before releasing it.
         let release = STEP / (4. * self.scale + 0.5 * b.width * b.capacity);
         let depletion = (0.12 + 0.88 * pressure) * (1.15 - 0.5 * m.viscosity)
             / (1350. * b.capacity * self.scale);
         let mut touched = false;
+        let mut tip_index = 0;
         for (index, tuft) in self.tufts.iter_mut().enumerate() {
             let id = seed ^ ((index as u32).wrapping_mul(0x9e3779b9));
             let drift = noise(id ^ 0x272b, travel * 2.6);
@@ -364,6 +497,8 @@ impl<const N: usize> Tool<N> {
             let lag = b.clumping * tuft.lag * 0.15 - bend * 0.15;
             for h in &mut tuft.hairs {
                 // Loose tips on a loaded brush feather the gaps between tufts.
+                let tip = tip_index;
+                tip_index += 1;
                 let slip = noise(id ^ h.flexibility.to_bits(), travel * 3.8);
                 // In smudge mode load is collected film mass, not brush fullness.
                 let fill = if smudge { 0.5 } else { h.load };
@@ -379,31 +514,89 @@ impl<const N: usize> Tool<N> {
                 let crust = m.coagulation * (1. - fullness);
                 let contact =
                     pressure.sqrt() * 1.19 * h.flexibility * grip - crust * (0.38 - 0.53 * drag);
-                let (pos, contact) = if b.softness > 0. {
-                    // Spread the tips over a rounded footprint, unloading the rim.
-                    let chord = 1. - h.offset * h.offset;
-                    let z = 2. * h.lag * chord.sqrt();
-                    let tip = center + axis.perp() * lateral + axis * radius * (z + lag);
-                    let pos = pos.lerp(tip, b.softness);
-                    let feather = ((chord - z * z) * 1.35).clamp(0., 1.);
-                    // Adjacent tips catch and release together over patches of paper.
-                    let rough = 0.64 * patch(seed, pos / (13. * self.scale))
-                        + 0.38 * patch(seed ^ 0xb176, pos / (3.7 * self.scale));
-                    let strength =
-                        feather * (0.84 + 0.24 * drift) + rough * 0.42 * (0.32 + feather);
-                    (pos, contact * (1. + b.softness * (strength - 1.)))
-                } else {
-                    (pos, contact)
-                };
-                if matches!(self.mode, Mode::Soften(_)) {
-                    canvas.contact(pos, |px, w| px.mark_soft(contact, w));
+                let (pos, contact) =
+                    if b.footprint != Footprint::Classic || b.gaps + b.leading + b.trailing > 0. {
+                        let Some((back, front)) = profile(b, self.tip_seed, h.offset) else {
+                            continue;
+                        };
+                        let depth = back + (front - back) * (h.lag + 0.5);
+                        (
+                            center + axis.perp() * lateral + axis * radius * depth,
+                            contact,
+                        )
+                    } else if b.softness > 0. {
+                        // Spread the tips over a rounded footprint, unloading the rim.
+                        let chord = 1. - h.offset * h.offset;
+                        let z = 2. * h.lag * chord.sqrt();
+                        let tip = center + axis.perp() * lateral + axis * radius * (z + lag);
+                        let pos = pos.lerp(tip, b.softness);
+                        let feather = ((chord - z * z) * 1.35).clamp(0., 1.);
+                        // Adjacent tips catch and release together over patches of paper.
+                        let rough = 0.64 * patch(seed, pos / (13. * self.scale))
+                            + 0.38 * patch(seed ^ 0xb176, pos / (3.7 * self.scale));
+                        let strength =
+                            feather * (0.84 + 0.24 * drift) + rough * 0.42 * (0.32 + feather);
+                        (pos, contact * (1. + b.softness * (strength - 1.)))
+                    } else {
+                        (pos, contact)
+                    };
+                if let Mode::Blend {
+                    pickup,
+                    refresh,
+                    grain,
+                    tips,
+                } = &mut self.mode
+                {
+                    if contact <= 0. {
+                        continue;
+                    }
+                    let carried = &mut tips[tip];
+                    let mut sample: Option<DrySample<N>> = None;
+                    let mut total = 0.;
+                    canvas.contact(pos, |px, w, _| {
+                        let (source, hit) = px.drag(*carried, *pickup * contact.min(1.), *grain, w);
+                        total += w;
+                        if let Some(avg) = &mut sample {
+                            avg.gather(source, w / total);
+                        } else {
+                            sample = Some(source);
+                        }
+                        hit
+                    });
+                    if let Some(source) = sample {
+                        if let Some(paint) = carried {
+                            paint.gather(source, *refresh);
+                        } else {
+                            *carried = Some(source);
+                        }
+                    }
+                } else if matches!(self.mode, Mode::Soften(..)) {
+                    canvas.contact(pos, |px, w, _| px.mark_soft(contact, w));
                 } else if smudge {
-                    canvas.contact(pos, |px, weight| px.smudge(h, m, contact, weight, release));
-                } else if canvas.contact(pos, |px, weight| {
-                    px.deposit(h, m, contact, weight, mobility, self.glaze)
+                    canvas.contact(pos, |px, weight, _| {
+                        px.smudge(h, m, contact, weight, release)
+                    });
+                } else if canvas.contact(pos, |px, weight, sample| {
+                    let mut layer = self.deposition;
+                    if layer.across != Vec2::ONE {
+                        layer = layer.at_width((sample - center).dot(dir.perp()), radius);
+                    }
+                    if self.linear_weight > 0. {
+                        // Fraction of a pixel crossed by the strip. Cap the whole
+                        // stroke so adding bristles cannot thicken a fine line.
+                        let offset = (sample - center).dot(dir.perp()).abs();
+                        let strip = (radius + 0.5 - offset).clamp(0., 1.).min(2. * radius);
+                        let coverage = strip * self.linear_weight + (1. - self.linear_weight);
+                        if coverage <= 0. {
+                            return false;
+                        }
+                        layer.opacity *= coverage;
+                        layer.area = coverage;
+                    }
+                    px.deposit(h, m, contact, weight, mobility, layer)
                 }) {
                     touched = true;
-                    if self.glaze.is_none() {
+                    if self.deposition.glaze.is_none() {
                         h.load =
                             (h.load - depletion * (1.9 - h.flexibility) * mobility * grip).max(0.);
                     }

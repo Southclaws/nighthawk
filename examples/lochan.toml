@@ -1,0 +1,56 @@
+[canvas]
+width = 1280
+height = 800
+ground = "#FFE5B7"
+grain = 0.32
+
+[medium]
+wetness = 0.28
+thickness = 0.84
+viscosity = 0.73
+pickup = 0.4
+
+[palette]
+pine = "#112B34"
+spruce = "#20434B"
+lake = "#246071"
+turquoise = "#63ABAB"
+shale = "#375560"
+slate = "#527789"
+ice = "#8AB0B4"
+shadow = "#696580"
+heather = "#AB8084"
+blush = "#EA9784"
+clay = "#BC6660"
+glow = "#FFBC81"
+peach = "#FFDAA1"
+sun = "#FFF9D3"
+
+[brushes.cloud]
+width = 240
+softness = 1
+spread = 0.06
+stiffness = 0.7
+bristles = 490
+capacity = 1
+
+[brushes.crag]
+width = 38
+footprint = "knife"
+gaps = 0.09
+leading = 0.17
+trailing = 0.45
+clumping = 0.52
+wobble = 0.54
+spread = 0.09
+stiffness = 0.86
+bristles = 88
+capacity = 1
+
+[brushes.tip]
+width = 3
+linear = true
+spread = 0.02
+stiffness = 0.92
+bristles = 16
+capacity = 1

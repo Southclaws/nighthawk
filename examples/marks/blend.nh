@@ -1,0 +1,20 @@
+# Dry swatches. Untouched, short transport, long transport, grain retained.
+nighthawk 1.2
+seed 270
+brush square width 136
+repeat 4 offset 0 108 {
+  load lake 1
+  line 81 67 0.72 -> 318 67 0.72
+  load rust 1
+  line 401 67 0.72 -> 566 67 0.72
+  load sun 1
+  line 640 67 0.72 -> 751 67 0.72
+}
+dry 1
+brush hog width 108
+blend 0.94 distance 12 grain 0
+line 114 175 0.84 -> 747 175 0.84
+blend 0.94 distance 94 grain 0
+line 114 283 0.84 -> 747 283 0.84
+blend 0.94 distance 94 grain 0.94
+line 114 391 0.84 -> 747 391 0.84

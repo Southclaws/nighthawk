@@ -3,6 +3,7 @@ use glam::{IVec2, Vec2};
 
 // Rasterise only the polygon's bounding box. When the canvas wraps, fold
 // overlapping copies into the same mask by taking their union.
+#[derive(Clone)]
 pub struct Clip {
     start: IVec2,
     size: IVec2,
@@ -17,7 +18,59 @@ pub fn bounds(shape: &[Vec2], ragged: f32) -> (Vec2, Vec2) {
     ((low - pad).floor(), (high + pad).ceil())
 }
 
+// Intersect clip bounds on each axis separately. A wrapped interval can
+// split across the seam, but each destination pixel must be visited once.
+pub struct Region {
+    pub columns: Vec<std::ops::Range<i32>>,
+    pub rows: Vec<std::ops::Range<i32>>,
+}
+
+impl Region {
+    pub fn new(size: IVec2, wrap: bool, masks: impl Iterator<Item = (IVec2, IVec2)>) -> Self {
+        let mut columns = std::iter::once(0..size.x).collect::<Vec<_>>();
+        let mut rows = std::iter::once(0..size.y).collect::<Vec<_>>();
+        for (low, high) in masks {
+            for (ranges, start, end, period) in [
+                (&mut columns, low.x, high.x, size.x),
+                (&mut rows, low.y, high.y, size.y),
+            ] {
+                if wrap && end - start >= period {
+                    continue;
+                }
+                let mut left = start;
+                if wrap {
+                    left = start.rem_euclid(period);
+                }
+                let right = left + (end - start);
+                let spans = [left..right, 0..(right - period).max(0)];
+                let count = if wrap && right > period { 2 } else { 1 };
+                let mut next = Vec::new();
+                for old in ranges.iter() {
+                    for candidate in &spans[..count] {
+                        let overlap = old.start.max(candidate.start)..old.end.min(candidate.end);
+                        if !overlap.is_empty() {
+                            next.push(overlap);
+                        }
+                    }
+                }
+                *ranges = next;
+            }
+        }
+        Self { columns, rows }
+    }
+
+    pub fn area(&self) -> u64 {
+        let width: usize = self.columns.iter().map(|r| r.len()).sum();
+        let height: usize = self.rows.iter().map(|r| r.len()).sum();
+        (width * height) as u64
+    }
+}
+
 impl Clip {
+    pub fn extent(&self) -> (IVec2, IVec2) {
+        (self.start, self.start + self.size)
+    }
+
     pub fn new(
         shape: &[Vec2],
         ragged: f32,

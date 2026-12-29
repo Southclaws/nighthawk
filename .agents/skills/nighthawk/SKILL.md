@@ -1,19 +1,33 @@
 ---
 name: nighthawk
-description: Paint or revise deterministic oil textures with the Nighthawk CLI, including tileable materials, UV cutouts, .nh stroke programs, brush palettes and relief maps. Use for Nighthawk artwork and pipeline tasks.
+description: Paint and revise deterministic Nighthawk textures and illustrations from .nh scripts and TOML palettes. Use for oil brushwork, layered landscapes, tileable materials, UV cutouts and PBR maps.
 ---
 
 # Paint with Nighthawk
 
-Use the supplied executable, `nighthawk` on PATH or `./nighthawk`. In the Nighthawk source tree, build with `cargo build --release --locked` and use `./target/release/nighthawk`. Run `nighthawk guide` for the complete offline manual.
+## Start a painting
 
-- Keep the artist's TOML fixed unless asked to change the art direction. Pass the same `-c PATH` to every painting command. Without a config, create a separate starter directory with `nighthawk init study`.
-- Run `inspect` for names and settings. Use `inspect --example` to obtain a valid first stroke for this config. Render and view `swatches` to judge actual mixtures and brush behaviour. Use the names from the selected config in your script.
-- Check `nighthawk --version`. Start new scripts with `nighthawk 1.1` above `seed` for stable randomness. Preserve the header or lack of one on existing paintings. Changing modes moves old marks.
-- Write a replayable `.nh` file. For material studies, favour broad, irregular areas of related colours. Build a ground, vary pressure and brush angle, then drag a lighter load over dried ridges. Reserve small contrasting marks for intentional detail. See `guide strokes`.
-- For wet blends, use `smudge` then `stroke` across wet colour. Repeat `smudge` to wipe the tips. For a changing pigment, use `load` then `fade PIGMENT PIXELS` before the stroke. Prefer high-softness brushes for hazy edges. Check the executable's `guide strokes` for support.
-- With 1.1.1 or newer, use the header `nighthawk 1.1.1` to declare the minimum build without changing 1.1 randomness. Inside a repeat try `load pick(petrol pine) 1`, `mix pick(ochre mineral) 0.2` then `fade pick(lagoon foam foam) 400` on separate lines. Each picks one pigment with its material values per pass. Use spaces between names and repeat a name for more weight.
-- For shadows, `dry 1`, load fully, then `glaze 0.2`. Confine strokes with `clip ragged 2 X Y -> X Y -> X Y` and clear with `clip off`. Use `soften 0.7` on a dry edge. Use `line` for corners, `dot` for pits and `repeat 8 turn 45 about X Y` for rings. See `guide strokes` for groups and brush state.
-- Try `render FILE.nh --scale 0.5 -o draft.png` for layout. Use `who FILE.nh X Y` on original coordinates and `render --until LINE --crop X Y W H FILE.nh` to isolate a mark. With artist-supplied material tables, add `--material maps` for 16-bit channels. Keep the separate paint relief path distinct from material height.
-- Run `check FILE.nh`, then `render FILE.nh -o colour.png --height height.png --lit preview.png` with fresh output paths. Inspect both colour and preview. On a tile, inspect a 2×2 repeat for seams and conspicuous motifs. For UV work, see `guide materials` before using a mask.
-- Revise strokes with a fixed seed. Deliver the script, config reference and requested maps. Keep the lit preview separate from the unlit material colour. Report actual checks and any visible limitations.
+- Run `nighthawk --version` and `nighthawk guide examples`. Use the supplied executable or the one on PATH. In the source tree, build with `cargo build --release --locked` and use `./target/release/nighthawk`.
+- Keep the artist's TOML fixed unless asked to change the art direction. Pass the same `-c PATH` to every painting command. Run `inspect` for names, footprints and material tables. Use `inspect --example` for a runnable first stroke. Render and view `swatches -o swatches.png` to judge actual mixtures.
+- Without a palette, run `nighthawk init study` and work inside the new directory. It contains a complete Sea mist tile. Start new scripts with `nighthawk 1.2` above `seed`. Keep existing headers or their absence when revising older work. Keep the seed fixed while editing.
+- Use `nighthawk guide strokes` for grammar, `guide config` for TOML and `guide materials` for exports. The guides work offline. The paths below are relative to the release archive or source checkout.
+
+## Choose the mark
+
+- For broken paint keep `load PIGMENT 1` for reach. Then try `contact 0.35` for gaps or `contact 0.8` for a nearly solid mark. Use `contact 0.82 -> 0.28` for a dusty tail. Add `contact across 1 0.25` to keep the upper edge of a rightward stroke more solid. Swap the pair for the other edge. The two controls multiply. See `examples/marks/contact.nh`.
+- For faint raised fibres put `opacity 0.25`, `volume 1.5` and `pickup 0` on separate lines after loading. Use `dry 1` before a clean overlay. Use `glaze 0.2` for a flat film. Contact also works on a glaze. Reapply these settings after each load. See `examples/tiles/sirocco.nh` and its matching TOML.
+- Press a configured flat, square, angled or knife brush with `dab 80 42 0.9 -24`. For arcs try `brush NAME width 0.65`, load, then `opacity 1 -> 0.1`. Pressure scales width linearly through 1px and eases into normal brush spread by 3px. See `examples/marks/tips.nh` and `arcs.nh`.
+- For wet mixing use `smudge` then `stroke`. Repeat `smudge` to wipe the tips. For dry paint use `blend 0.75 distance 64 grain 0.6`. Start the pull in the colour you want to carry. For haze draw one continuous line with a wide brush and `soften 0.8 radius 35 falloff 0.9`.
+- With the starter palette try `load pick(petrol pine) 1`, `mix pick(ochre mineral) 0.2` and `fade pick(lagoon foam foam) 400` inside a repeat. Each independently chooses one pigment and its material values per pass. Use spaces between names. Repeat a name for more weight.
+
+## Compose and revise
+
+- Use `fill petrol 0 0 -> foam 0 540` for a gradient. For a silhouette, use `clip ragged 2 X Y -> X Y -> X Y`, then `fill NAME` and `clip off`. Nest masks with `clip push` and `clip pop`. Use `line` for sharp corners.
+- A top-level `layer ridge {` block appears automatically. Use `layer ridge scope far {` to give it a separate random sequence. Mask a reflection with a clip and `stamp ridge flip-y about 0 540 opacity 0.65`. For ripples, stamp once, then offset narrow clipped patches. See `examples/marks/soundings.nh`.
+- Use `define` with parameters for repeated motifs. Sample `let h = rand(20..90)` once inside a repeat and use `($h*0.3)`, `$index` and `$progress` for related variations. See `examples/lochan.nh` for firs and `examples/marks/headland.nh` for ellipse scatter along paths.
+- Run `check FILE.nh` to list layers and sections. Draft with `render FILE.nh --scale 0.5 -o draft.png`. Trace a mark with `who FILE.nh X Y` on original coordinates. Use `--section NAME` with render or who, or isolate an edit with `render FILE.nh --until LINE --crop X Y W H`. Inspect the whole painting afterwards.
+- For long paintings, `render FILE.nh --watch --checkpoint LINE` keeps paint through LINE in memory. Save edits below that point, inspect the PNG, then stop with Ctrl-C. Omit --checkpoint for automatic placement. Restart when the config or mask changes.
+
+## Export
+
+Run `render FILE.nh -o colour.png --height relief.png --lit preview.png` with fresh paths. Add `--material maps` for configured 16-bit linear channels. Keep `maps/height.png` separate from the 8-bit deposited paint relief. Inspect both unlit colour and lit preview. For tiles inspect a 2×2 repeat for seams and conspicuous motifs. For UVs use a full-canvas mask and plan island padding separately. Deliver the replayable script, config reference and requested maps. Report actual checks and visible limitations.

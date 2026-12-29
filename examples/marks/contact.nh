@@ -1,0 +1,25 @@
+# Contact changes how far the brush reaches into the canvas.
+nighthawk 1.2
+seed 319
+fill deep
+
+# Same stroke, first with a constant setting and then a thinning touch.
+define pull {
+    stroke 64 0 0.63 -> 252 -20 0.91 -> 565 17 0.92 -> 776 -3 0.7
+}
+brush hog width 84
+load salt 1
+opacity 0.86
+contact 0.55
+pull at 0 84
+load salt 1
+opacity 0.86
+contact 0.92 -> 0.16
+pull at 0 228
+
+# A glaze can gain contact while losing opacity.
+load sun 1
+glaze 1
+opacity 1 -> 0.48
+contact 0.16 -> 0.92
+pull at 0 372

@@ -1,0 +1,69 @@
+# Sirocco · faded stripes on woven sailcloth
+nighthawk 1.2
+seed 314
+
+# Lay down the dye. Wrap the end of each pass across the seam.
+fill teal
+brush block
+repeat 24 offset 32 0 scatter 15 380 {
+    load pick(indigo seaglass) 1
+    opacity 0.36 -> 0.08
+    contact 0.8 -> 0.42
+    volume 0.12
+    stroke 6 -51 0.6 -> 11 408 0.98 -> 0 853 0.48
+}
+dry 1
+
+define band width dye {
+    clip ragged 1.6 -4 0 -> 772 0 -> 772 $width -> -4 $width
+    fill $dye
+    brush block width ($width*1.8)
+    load flax 1
+    contact across 0.95 0.22
+    opacity 0.45
+    volume 0.12
+    line -9 ($width*0.5) -> 782 ($width*0.5)
+    clip off
+}
+band at 0 134 10 flax
+band at 0 161 80 madder
+band at 0 184 13 poppy
+band at 0 257 10 flax
+band at 0 288 3 flax
+band at 0 565 19 indigo
+band at 0 589 4 seaglass
+dry 1
+
+# A single weave crosses all the dyes.
+brush yarn
+repeat 192 offset 4 0 scatter 0 380 {
+    load indigo 1
+    opacity 0.23
+    volume 0.18
+    stroke 0 -26 -> 1 326 -> 0 806
+    load chalk 1
+    contact 0.69
+    opacity 0.26
+    volume 0.84
+    stroke 2 -17 -> 3 326 -> 2 790
+}
+dry 1
+repeat 192 offset 0 4 scatter 380 0 {
+    load flax 1
+    contact 0.55
+    opacity 0.25
+    volume 0.64
+    stroke -26 0 -> 420 1 -> 806 0
+}
+
+# Frayed fibres catch the light in short, raised dashes.
+dry 1
+repeat 620 scatter 384 384 {
+    let length = rand(6..41)
+    brush yarn width rand(0.5..2.4)
+    load pick(chalk flax) 1
+    opacity rand(0.18..0.62) -> 0
+    volume 1.7
+    contact 0.91 -> 0.32
+    stroke 384 384 0.24 -> 385 (384+$length*0.4) 1 -> 384 (384+$length) 0.34
+}

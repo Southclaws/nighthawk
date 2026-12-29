@@ -53,6 +53,13 @@ Canvas
   width, height   Positive integer pixels, at most 16777216 pixels total.
   ground          Opaque starting colour.
   grain           Surface texture. Higher values break up sparse marks.
+                  With contact below 1, try 0.3–0.5 for dry brushing.
+                  At 0 the paper is smooth.
+  tooth_scale     Optional, 0.25..8, default 1. Sets the size of the fibres,
+                  knots and broader patches revealed by contact below 1.
+                  Try 0.7 for fine paper or 2 for coarse canvas. The field
+                  follows the seed and canvas coordinates, wraps on tiles
+                  and scales with --scale. Full contact keeps the old grain.
   wrap            Optional boolean, default false. True wraps bristles on
                   both axes, false clips at the boundary.
 
@@ -67,7 +74,7 @@ Medium
   coagulation     Optional, default 0. Makes drier tufts skip and leave gaps.
 
 Each brushes.NAME
-  width           Nominal pixels, 1..1024. Pressure and rotation change the print.
+  width           Nominal pixels, 0.01..1024. Pressure and rotation change the print.
   bristles        Integer 1..4096. More hairs fill gaps and cost more to render.
   spread          Splay and drift of the tips.
   stiffness       Higher values reduce backward bend.
@@ -81,6 +88,36 @@ Each brushes.NAME
                   patches. Allow space around the start and end of the
                   path. Try 0.15 for streaks or 0.9 with 6–10 bristles
                   per pixel of width for soft, overlapping sweeps.
+  footprint       Optional string. "classic" uses the original swept head.
+                  "flat" is a thin rectangle, "square" has equal sides,
+                  "angled" has a slanted edge and "knife" tapers to a point.
+                  These shapes apply to dab and moving bristles. Dot stays round.
+  leading         Optional, default 0. Chip the forward edge of the tip.
+  trailing        Optional, default 0. Chip the back edge independently.
+  gaps            Optional, default 0. Leave clusters of hairs missing at
+                  fixed positions across the head. Try 0.3 for a worn brush.
+                  These three settings range from 0 to 1. A classic brush
+                  with chipped edges or gaps uses the shaped head for strokes.
+  linear          Optional boolean, default false. With a 1.2 header, widths
+                  up to 1 design pixel use linear coverage and widths from 1
+                  to 3 ease into classic spread. Earlier scripts switch at 1.
+                  Set true to use linear coverage at all widths. It follows
+                  width × pressure, with fractional coverage at each edge.
+                  Use low spread, angle 0, wobble 0 and 24 or more bristles
+                  for a fine, continuous line.
+
+Example knife to append to a palette
+
+    [brushes.blade]
+    footprint = "knife"
+    width = 96
+    bristles = 330
+    stiffness = 0.92
+    spread = 0.04
+    capacity = 1
+    leading = 0.08
+    trailing = 0.5
+    gaps = 0.1
 
 
 ## Optional material channels

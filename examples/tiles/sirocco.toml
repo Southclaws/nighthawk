@@ -1,0 +1,65 @@
+# Sun-bleached sailcloth
+[canvas]
+width = 768
+height = 768
+wrap = true
+ground = "#235557"
+grain = 0.52
+tooth_scale = 1.4
+
+[medium]
+thickness = 0.62
+wetness = 0.6
+viscosity = 0.67
+pickup = 0.22
+drying_distance = 910
+
+[palette]
+indigo = "#173B46"
+teal = "#226463"
+seaglass = "#66A599"
+madder = "#BD5440"
+poppy = "#DF794F"
+flax = "#D6B578"
+chalk = "#F5E4B3"
+
+[material.height]
+ground = 0.4
+indigo = 0.36
+teal = 0.4
+seaglass = 0.46
+madder = 0.4
+poppy = 0.43
+flax = 0.52
+chalk = 0.61
+
+[material.roughness]
+ground = 0.8
+indigo = 0.78
+teal = 0.8
+seaglass = 0.86
+madder = 0.79
+poppy = 0.85
+flax = 0.92
+chalk = 0.96
+
+[brushes.block]
+width = 148
+bristles = 528
+capacity = 1
+stiffness = 0.84
+footprint = "flat"
+leading = 0.3
+trailing = 0.6
+gaps = 0.14
+spread = 0.08
+wobble = 0.24
+
+[brushes.yarn]
+width = 2.5
+bristles = 18
+capacity = 1
+stiffness = 0.84
+linear = true
+spread = 0.04
+wobble = 0.45

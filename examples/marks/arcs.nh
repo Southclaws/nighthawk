@@ -1,0 +1,42 @@
+# Warm light over a sea of clouds.
+nighthawk 1.2
+seed 644
+brush cloud width 290
+repeat 7 offset 145 0 {
+  load lake 1
+  fade jade 435
+  stroke 73 -60 1 -> 97 193 1 -> 68 528 1
+}
+dry 1
+brush cloud width 123
+repeat 13 scatter 400 28 jitter 11 {
+  load pick(mist jade mist) 1
+  contact 0.74
+  opacity 0.48 -> 0.17
+  stroke 197 384 0.4 -> 353 313 0.96 -> 476 344 0.76 -> 588 401 0.4
+}
+dry 1
+brush knife width 116
+repeat 40 scatter 426 41 {
+  load lake 1
+  dab 421 448 1 -13
+}
+dry 1
+brush thread width 7
+load sun 1
+opacity 0.18 -> 0
+stroke 38 391 1 -> 196 161 1 -> 383 91 1 -> 568 152 1 -> 778 412 1
+brush thread width 1.6
+load sun 1
+opacity 1 -> 0.23
+stroke 38 391 1 -> 196 161 1 -> 383 91 1 -> 568 152 1 -> 778 412 1
+brush thread
+load salt 1
+opacity 0.18 -> 1
+stroke 166 417 1 -> 332 238 1 -> 510 180 1 -> 687 226 1 -> 800 335 1
+brush thread width 0.38
+load sun 1
+opacity 0.9 -> 0.15
+repeat 4 offset 6 0 {
+  stroke 29 366 1 -> 176 134 1 -> 352 63 1 -> 542 110 1 -> 806 386 1
+}

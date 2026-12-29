@@ -74,8 +74,8 @@ def package(target):
 
         # Exercise the shipped files without relying on a source checkout.
         with tempfile.TemporaryDirectory() as output:
-            subprocess.run([root / binary, "render", "examples/meridian.nh", "--scale", "0.5",
-                            "-c", "examples/meridian.toml", "-o", Path(output) / "colour.png",
+            subprocess.run([root / binary, "render", "examples/tiles/sirocco.nh", "--scale", "0.5",
+                            "-c", "examples/tiles/sirocco.toml", "-o", Path(output) / "colour.png",
                             "--material", Path(output) / "maps"],
                            cwd=root, check=True)
         fmt = "zip" if system == "windows" else "gztar"

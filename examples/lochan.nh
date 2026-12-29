@@ -1,0 +1,190 @@
+# Lochan · Last sun on the western shore
+nighthawk 1.2
+seed 712
+let shore = 458
+
+section light {
+    fill slate 0 -35 -> blush 285 355
+    fill glow 530 205 -> peach 995 285 opacity 0.24
+    brush cloud width 430
+    load peach 1
+    glaze 0.85
+    dot 905 257 1
+    brush cloud width 944
+    soften 1 radius 89 falloff 0.38
+    dot 905 257 1
+    brush cloud width 112
+    load sun 1
+    glaze 1
+    dot 900 205 1
+    repeat 55 ellipse 230 56 {
+        brush crag width rand(7..44)
+        load pick(peach blush glow) 1
+        opacity rand(0.06..0.22)
+        contact 0.72
+        stroke 566 159 0.03 -> 704 151 0.72 -> 924 143 0.02
+    }
+}
+
+layer range scope range {
+    clip ragged 4 -5 116 -> 185 214 -> 325 147 -> 462 272 -> 578 233 -> 710 310 -> 810 271 -> 907 335 -> 1057 212 -> 1129 231 -> 1290 76 -> 1290 460 -> -5 460
+    fill heather 42 159 -> peach 704 388
+    fill blush 940 280 -> shadow 1280 230 opacity 0.68
+    clip ragged 4 -2 270 -> 67 231 -> 89 239 -> 201 106 -> 232 129 -> 270 82 -> 300 99 -> 324 61 -> 345 73 -> 393 156 -> 420 147 -> 493 220 -> 540 188 -> 616 281 -> 664 268 -> 780 386 -> 825 464 -> -2 464
+    fill shadow 315 110 -> ice 485 439
+    clip push ragged 5 324 51 -> 347 137 -> 334 150 -> 385 212 -> 392 258 -> 470 311 -> 521 372 -> 554 308 -> 843 391 -> 591 64
+    fill glow 324 66 -> clay 411 270
+    repeat 165 ellipse 84 20 along 301 88 -> 451 230 -> 661 339 {
+        brush crag width rand(6..54)
+        load pick(blush heather glow peach shadow) 1
+        opacity rand(0.12..0.57)
+        contact 0.58
+        volume 1.4
+        pickup 0
+        line -32 -48 0.05 -> 15 6 0.84 -> 49 60 0.02
+    }
+    clip pop
+    repeat 225 ellipse 115 80 along 92 240 -> 300 160 -> 431 292 {
+        brush crag width rand(5..48)
+        load pick(ice slate shadow shale heather) 1
+        opacity rand(0.1..0.47)
+        contact rand(0.3..0.75)
+        line 0 0 0.02 -> -37 46 0.87 -> -95 85 0.01
+    }
+    brush crag width 19
+    load peach 1
+    contact 0.56
+    line 226 171 0.08 -> 271 89 0.41 -> 300 112 0.12 -> 324 62 0.93 -> 356 102 0.12
+    repeat 52 ellipse 48 24 {
+        brush crag width rand(1..9)
+        load pick(peach blush heather) 1
+        contact 0.48
+        line 331 63 0.08 -> 308 99 0.78 -> 290 128 0.03
+    }
+    line 375 202 0.06 -> 417 142 0.75 -> 475 202 0.06
+    line 502 242 0.05 -> 540 181 0.58 -> 579 225 0.05
+    fill glow 180 338 -> peach 678 310 opacity 0.11
+    clip ragged 3 662 462 -> 841 365 -> 934 344 -> 1026 264 -> 1051 266 -> 1124 213 -> 1214 167 -> 1282 125 -> 1282 462
+    fill shadow 1147 202 -> blush 964 462
+    repeat 93 ellipse 120 40 along 848 399 -> 1228 227 {
+        brush crag width rand(12..40)
+        load pick(shadow slate heather blush) 1
+        opacity 0.24
+        line 0 0 0.4 -> -34 47 0.78 -> -114 118 0.01
+    }
+    clip -5 378 -> 1283 367 -> 1283 458 -> -5 458
+    fill peach 620 380 -> glow 640 463 opacity 0.14
+    clip off
+    brush cloud width 320
+    soften 0.98 radius 33 falloff 0.92
+    line -5 405 1 -> 1288 405 1
+}
+
+define fir hue h {
+    brush tip width ($h*0.023)
+    load $hue 1
+    line 0 2 1 -> 0 (-$h) 0.03
+    repeat round($h*0.31+3) {
+        let y = ($h*($progress*0.81-0.98))
+        let reach = ($h*($progress*0.22+0.018)*rand(0.18..1))
+        brush tip width ($h*(0.009+0.058*$progress))
+        load $hue 1
+        line (-$reach) ($y+$h*rand(0.02..0.09)) 0.05 -> 0 $y 1 -> ($reach*rand(0.51..1.22)) ($y+$h*rand(0.014..0.073)) 0.07
+    }
+}
+
+layer forest scope forest {
+    clip ragged 3 -3 261 -> 129 282 -> 303 353 -> 498 398 -> 569 422 -> 687 436 -> 830 457 -> -3 459
+    fill spruce 40 230 -> ice 766 462
+    repeat 185 scatter 202 56 {
+        brush crag width rand(13..47)
+        load pick(lake ice shale) 1
+        opacity 0.12
+        contact 0.65
+        line 201 368 0.02 -> 226 411 0.73 -> 327 443 0.1
+    }
+    clip off
+    repeat 275 along -3 261 -> 129 282 -> 303 353 -> 498 398 -> 569 422 {
+        fir at 0 5 shale rand(6..30)
+    }
+    clip ragged 2 742 458 -> 944 413 -> 1022 375 -> 1141 312 -> 1290 289 -> 1290 460
+    fill shadow 887 459 -> shale 1162 450
+    clip off
+    repeat 195 along 944 413 -> 1022 375 -> 1141 312 -> 1290 289 {
+        fir at 0 6 shale rand(8..38)
+    }
+    clip -1 -1 -> 1283 -1 -> 1283 457 -> -1 457
+    repeat 230 along 944 413 -> 1022 375 -> 1141 312 -> 1290 289 {
+        brush crag width rand(8..42)
+        load pick(shale spruce shadow) 1
+        opacity 0.16
+        contact 0.7
+        stroke 0 9 0.4 -> -15 49 0.66 -> -49 89 0.04
+    }
+    clip off
+    brush cloud width 188
+    soften 0.87 radius 13 falloff 0.85
+    line -20 452 1 -> 1300 450 1
+}
+
+layer bank scope bank {
+    clip ragged 1 -2 333 -> 84 383 -> 199 408 -> 256 403 -> 353 441 -> 511 456 -> 519 458 -> -3 458
+    fill pine 0 338 -> spruce 381 460
+    clip off
+    repeat 138 along -2 333 -> 84 383 -> 199 408 -> 256 403 -> 353 441 -> 462 457 {
+        fir at 0 7 pine rand(19..82)
+    }
+    repeat 198 ellipse 160 42 {
+        brush crag width rand(3..22)
+        load pick(pine lake spruce) 1
+        opacity 0.36
+        contact 0.64
+        dab 125 412 1 rand(-41..-5)
+    }
+    fir at 67 405 pine 179
+    fir at 110 401 pine 114
+    fir at 223 424 pine 138
+    fir at 281 427 pine 96
+    fir at 17 400 pine 254
+}
+section water {
+    clip -3 $shore -> 1284 $shore -> 1284 805 -> -3 805
+    fill peach 0 429 -> lake 48 790
+    stamp range flip-y about 0 $shore opacity 0.62
+    stamp forest flip-y about 0 $shore opacity 0.76
+    stamp bank flip-y about 0 $shore opacity 0.94
+    brush cloud width 620
+    soften 0.95 radius 5 falloff 0.38
+    line -10 627 1 -> 1288 627 1
+    repeat 1490 scatter 730 192 {
+        brush crag width rand(0.65..6)
+        load pick(lake slate ice turquoise peach) 1
+        opacity rand(0.025..0.16)
+        line 576 634 0.06 -> 645 634 0.78 -> rand(658..807) 634 0.01
+    }
+    fill lake 0 551 -> pine 0 802 opacity 0.21
+    repeat 248 {
+        let drift = (16+$progress*125)
+        let x = (906+rand(-$drift..$drift))
+        brush tip width rand(0.45..4)
+        load pick(sun peach glow) 1
+        opacity rand(0.18..0.82)
+        line ($x-18) (460+$index*1.31) 0.04 -> $x (460+$index*1.31) 0.85 -> ($x+rand(3..44)) (460+$index*1.31) 0.03
+    }
+}
+
+brush tip width 2
+load peach 1
+opacity 0.58
+line 131 458 0.05 -> 502 458 1 -> 1004 458 0.05
+
+# Swifts
+define swift span {
+    brush tip width ($span*0.061)
+    load pine 1
+    stroke (-$span*0.48) (-$span*0.09) 0.04 -> (-$span*0.21) (-$span*0.12) 0.69 -> 0 0 1 -> ($span*0.19) (-$span*0.22) 0.66 -> ($span*0.42) (-$span*0.32) 0.05
+}
+swift at 754 248 24
+swift at 799 233 15
+swift at 825 255 18
+swift at 785 268 9

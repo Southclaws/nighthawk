@@ -1,0 +1,114 @@
+[canvas]
+width = 840
+height = 460
+ground = "#122C33"
+grain = 0.36
+
+[medium]
+thickness = 0.86
+viscosity = 0.78
+wetness = 0.66
+pickup = 0.28
+
+[palette]
+deep = "#122C33"
+lake = "#236267"
+jade = "#47978A"
+mist = "#A5C5A6"
+salt = "#F7EDC1"
+sun = "#FFC34D"
+rust = "#CC6335"
+earth = "#733D34"
+
+[material.height]
+deep = 0.08
+lake = 0.1
+jade = 0.25
+mist = 0.41
+salt = 0.86
+sun = 0.9
+rust = 0.59
+earth = 0.22
+
+[brushes.flat]
+footprint = "flat"
+width = 112
+bristles = 428
+spread = 0.04
+stiffness = 0.92
+capacity = 1
+leading = 0.08
+trailing = 0.48
+gaps = 0.14
+
+[brushes.square]
+footprint = "square"
+width = 112
+bristles = 428
+spread = 0.04
+stiffness = 0.92
+capacity = 1
+leading = 0.08
+trailing = 0.48
+gaps = 0.14
+
+[brushes.angled]
+footprint = "angled"
+width = 112
+bristles = 428
+spread = 0.04
+stiffness = 0.92
+capacity = 1
+leading = 0.08
+trailing = 0.48
+gaps = 0.14
+
+[brushes.knife]
+footprint = "knife"
+width = 112
+bristles = 428
+spread = 0.04
+stiffness = 0.92
+capacity = 1
+leading = 0.08
+trailing = 0.48
+gaps = 0.14
+
+[brushes.hog]
+width = 113
+bristles = 480
+spread = 0.08
+stiffness = 0.66
+capacity = 1
+softness = 0.4
+clumping = 0.36
+wobble = 0.36
+
+[brushes.rake]
+footprint = "flat"
+width = 110
+bristles = 330
+spread = 0.02
+stiffness = 0.8
+capacity = 0.8
+leading = 0.4
+trailing = 0.95
+gaps = 0.43
+
+[brushes.thread]
+width = 0.65
+linear = true
+bristles = 24
+stiffness = 1
+spread = 0
+capacity = 1
+
+[brushes.cloud]
+width = 172
+bristles = 1110
+spread = 0.03
+stiffness = 0.5
+capacity = 1
+softness = 0.96
+wobble = 0.22
+clumping = 0.23

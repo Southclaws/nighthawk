@@ -1,0 +1,48 @@
+# Sea mist. Render with examples/fields/oils.toml or the init palette.
+nighthawk 1.2
+seed 362
+brush wash
+repeat 7 offset 0 153 scatter 82 44 jitter 60 {
+    load pick(petrol pine lagoon) 1
+    fade pick(lagoon mineral) 610
+    stroke -84 68 1 -> 437 -36 0.85 -> 1112 118 1
+}
+dry 1
+
+# Drag silver light across the dark ground.
+brush broad width 304
+repeat 19 scatter 510 510 jitter 46 {
+    load pick(mineral mineral foam slate) 1
+    opacity 0.76
+    contact 0.58
+    fade lagoon 470
+    stroke 183 554 0.35 -> 358 426 0.86 -> 572 461 0.94 -> 850 560 0.07
+}
+dry 1
+
+# Dry crests, with a few warm catches.
+brush broad width 203
+repeat 13 scatter 510 510 jitter 67 {
+    load pick(foam bone smoke) 1
+    mix pick(ochre foam foam mineral) 0.27
+    contact 0.36
+    fade mineral 359
+    stroke 361 542 0.07 -> 414 477 0.58 -> 499 460 0.71 -> 615 503 0.83 -> 779 552 0.04
+}
+dry 1
+brush scrape width 196
+repeat 29 scatter 511 511 jitter 27 {
+    load pick(foam chalk bone) 1
+    contact 0.3
+    opacity 0.75
+    stroke 396 481 0.04 -> 482 484 0.41 -> 584 531 0.22 -> 662 543 0.04
+}
+
+# A cool glaze leaves flecks of the light untouched.
+brush wash
+repeat 12 scatter 510 510 jitter 52 {
+    load pick(pine lagoon petrol) 1
+    glaze 0.42
+    contact 0.63
+    stroke 96 538 0.37 -> 352 515 1 -> 773 444 0.73 -> 964 329 0.1
+}

@@ -8,6 +8,10 @@ Run these commands in a fresh directory with nighthawk on PATH.
     nighthawk check study.nh
     nighthawk render study.nh -o colour.png --height height.png --lit preview.png
 
+The starter is Sea mist, a tile painted with broad oils. Try lowering the
+first contact setting to expose more of the ground. Run nighthawk guide
+examples for other styles and their matching palettes.
+
 For an existing config, skip init. Make a starter from its own names and dimensions.
 
     nighthawk inspect -c palette.toml --example > first.nh
@@ -30,7 +34,11 @@ How to paint a surface
   Start with a broad ground. Keep nearby colours close in value for tiles.
   Reload inside a repeat to keep coverage. Use scatter for grouped accents
   and jitter for movement within them. Dry before adding clean edges.
-  Lower the load to catch high ridges. If paint vanishes, reload or rewet.
+  For long broken marks keep load at 1, then try contact 0.35. Lower
+  opacity to soften the colour while keeping the same brush relief.
+  Add glaze for a film without relief. Contact also breaks up a glaze.
+  Low load catches high ridges but runs out faster. Rewet restores flow
+  while a fresh load replenishes pigment and resets opacity and contact.
   Dark muddy crossings often need dry 1 or less pickup.
   For a visible mixture, keep the first stroke wet. Try the next colour at
   half load, then smudge across their boundary. Start each pull in the
@@ -44,6 +52,12 @@ How to paint a surface
 
 ## Inspect a mark
 
+Run check to list layers and sections. Add --section NAME to render or who to
+start one section on the configured ground. Other sections do not paint.
+Earlier layers remain available for stamps.
+Use a full render to check interactions with underlying colours. For an
+isolated branch or cliff, select a section, then use --crop for detail.
+
     nighthawk who study.nh 512 300
     nighthawk render study.nh --until 12 --crop 384 172 256 256 -o detail.png
     nighthawk render study.nh --scale 0.5 -o draft.png
@@ -52,7 +66,8 @@ How to paint a surface
 Who replays the original canvas before masking. It lists strokes that
 worked the pixel, including overpainted marks, in paint order. It gives
 1-based source lines and expanded stroke numbers, plus the outer call
-line for a group. An untouched pixel reports ground.
+line for a group. A transformed copy reports the stamp line. An untouched
+pixel reports ground.
 
   --until LINE    Render through this source line. The full script is checked.
                   Playback stops at the first later operation. Use a closing
@@ -63,6 +78,23 @@ line for a group. An untouched pixel reports ground.
                   still need to fit the 16 megapixel limit.
   --crop X Y W H  Export only this rectangle in scaled pixels. The rest of
                   the painting still contributes to pickup and wet blending.
+
+## Repaint while editing
+
+    nighthawk render study.nh --watch -o live.png
+    nighthawk render study.nh --watch --checkpoint 120 -o live.png
+
+Save the .nh file to repaint. Stop with Ctrl-C. The first render saves one
+in-memory snapshot before the last quarter of the marks (at most 500 marks
+left to replay). Use --checkpoint LINE to keep the state through a specific
+line instead. Pick the closing brace before the part you plan to edit.
+A change before the checkpoint triggers a full repaint. The CLI checks
+the expanded instructions, seed and need for canvas tooth before reuse.
+Invalid edits print a diagnostic and keep the last successful PNGs.
+
+Watch mode takes extra memory for the wet canvas and brush. It accepts a
+regular file. Restart to pick up a new TOML, mask or scale. For a large
+painting, try --scale 0.5 while adjusting composition.
 
 ## PNG outputs
 

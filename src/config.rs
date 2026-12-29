@@ -2,7 +2,7 @@ use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
     pub canvas: Canvas,
@@ -15,18 +15,24 @@ pub struct Config {
 
 pub const CHANNELS: usize = 6;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Canvas {
     pub width: u32,
     pub height: u32,
     pub ground: String,
     pub grain: f32,
+    #[serde(default = "default_tooth_scale")]
+    pub tooth_scale: f32,
     #[serde(default)]
     pub wrap: bool,
 }
 
-#[derive(Deserialize)]
+fn default_tooth_scale() -> f32 {
+    1.
+}
+
+#[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
 pub struct Medium {
     pub wetness: f32,
@@ -39,7 +45,18 @@ pub struct Medium {
     pub coagulation: f32,
 }
 
-#[derive(Deserialize, Clone, Copy)]
+#[derive(Deserialize, Debug, Clone, Copy, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum Footprint {
+    #[default]
+    Classic,
+    Flat,
+    Square,
+    Angled,
+    Knife,
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Brush {
     pub width: f32,
@@ -53,6 +70,16 @@ pub struct Brush {
     pub wobble: f32,
     #[serde(default)]
     pub softness: f32,
+    #[serde(default)]
+    pub footprint: Footprint,
+    #[serde(default)]
+    pub gaps: f32,
+    #[serde(default)]
+    pub leading: f32,
+    #[serde(default)]
+    pub trailing: f32,
+    #[serde(default)]
+    pub linear: bool,
 }
 
 pub fn rgb(hex: &str) -> Result<[u8; 3]> {
@@ -91,6 +118,10 @@ impl Config {
         dimensions(c.canvas.width, c.canvas.height)?;
         rgb(&c.canvas.ground).context("canvas.ground")?;
         unit("grain", c.canvas.grain)?;
+        ensure!(
+            (0.25..=8.).contains(&c.canvas.tooth_scale),
+            "tooth_scale must be in 0.25..8"
+        );
         unit("wetness", c.medium.wetness)?;
         unit("thickness", c.medium.thickness)?;
         unit("pickup", c.medium.pickup)?;
@@ -146,14 +177,17 @@ impl Config {
 
         for (name, b) in &c.brushes {
             ensure!(
-                (1.0..=1024.0).contains(&b.width) && (1..=4096).contains(&b.bristles),
-                "{name}: width must be 1..1024 and bristles 1..4096"
+                (0.01..=1024.0).contains(&b.width) && (1..=4096).contains(&b.bristles),
+                "{name}: width must be 0.01..1024 and bristles 1..4096"
             );
             unit("spread", b.spread)?;
             unit("stiffness", b.stiffness)?;
             unit("clumping", b.clumping)?;
             unit("wobble", b.wobble)?;
             unit("softness", b.softness)?;
+            unit("gaps", b.gaps)?;
+            unit("leading", b.leading)?;
+            unit("trailing", b.trailing)?;
             ensure!(
                 b.capacity > 0.0 && b.capacity <= 1.0,
                 "{name}: capacity must be in (0, 1]"

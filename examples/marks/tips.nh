@@ -1,0 +1,33 @@
+nighthawk 1.2
+seed 72
+# The same five tips pressed twice and pulled once.
+brush flat
+load jade 1
+dab 95 86 1 -16
+dab 95 193 1 22
+fade mist 155
+stroke 53 366 0.32 -> 100 329 0.8 -> 151 306 0.45
+brush square
+load mist 1
+dab 256 80 0.79 -16
+dab 256 193 0.79 22
+fade salt 106
+stroke 214 366 0.32 -> 261 329 0.8 -> 312 306 0.45
+brush angled
+load sun 1
+dab 419 86 1 -16
+dab 419 193 1 22
+fade rust 138
+stroke 377 366 0.32 -> 424 329 0.8 -> 475 306 0.45
+brush knife
+load rust 1
+dab 584 86 1 -16
+dab 584 193 1 22
+fade sun 109
+stroke 542 366 0.32 -> 589 329 0.8 -> 640 306 0.45
+brush rake
+load salt 1
+dab 748 86 1 -16
+dab 748 193 1 22
+fade jade 86
+stroke 706 366 0.32 -> 753 329 0.8 -> 804 306 0.45

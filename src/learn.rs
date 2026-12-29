@@ -16,31 +16,43 @@ With an existing project, skip init. Use -c PATH for the artist's TOML.
   nighthawk render -c palette.toml first.nh -o first.png
 Edit .nh strokes to change the painting. Keep the config fixed unless asked.
 
-New scripts start with 'nighthawk 1.1' before seed for stable brushwork.
-Use 'nighthawk 1.1.1' to require support for mix pick and fade pick.
-Keep existing headers unchanged. Try 'nighthawk who study.nh 512 300'.
+Start new scripts with 'nighthawk 1.2' before seed. Preserve older headers.
+After 'load PIGMENT 1', try 'contact 0.82 -> 0.28' along a stroke
+and 'contact across 1 0.25' for a solid rim and a broken opposite edge.
+Use fill for a clipped gradient, layer and stamp to reflect a silhouette,
+and 'soften 0.8 radius 35 falloff 0.9' for haze. See guide strokes.
+Use check to list layers and sections, render --section NAME to isolate a
+section and render --watch to repaint when you save your .nh file.
+Trace a mark with 'nighthawk who study.nh 512 300'.
 Offline manual (works without files)
   nighthawk guide             Full workflow and reference
-  nighthawk guide strokes     Glaze, clip, soften, brushwork, groups and repeats
+  nighthawk guide examples    Recipes, matching palettes and editable studies
+  nighthawk guide strokes     Brushwork, masks, sections, groups and scatter
   nighthawk guide config      Palette, brushes and optional material channels
   nighthawk guide materials   Tiling, UV masks, map outputs and troubleshooting
   nighthawk skill --install   Optional Codex skill in the current project";
 
 pub const RENDER: &str = "\
 After 'nighthawk init', try a single stroke from stdin
-  printf 'brush broad\\nload foam 1\\nstroke 20 50 -> 900 900\\n' | nighthawk render - -o mark.png
+  printf 'nighthawk 1.2\\nbrush broad\\nload foam 1\\nstroke 20 50 -> 900 900\\n' | nighthawk render - -o mark.png
 
 Export a material
   nighthawk render study.nh -o colour.png --height height.png --lit preview.png
 
 With [material.NAME] tables add --material maps for 16-bit channels.
 Use --scale 0.5 for a draft or --scale 2 to repaint larger.
+Use --watch to keep the last successful painting while editing the script.
+Add --checkpoint LINE to snapshot through that line. Restart on config changes.
+Use check to list sections. With --section NAME only that section paints
+on the configured ground. The full script is still checked.
 Use distinct, writable paths. PNG files are replaced. Masking happens after
 painting, before resizing. For syntax run 'nighthawk guide strokes'. For
 tiling and UVs run 'nighthawk guide materials'.";
 
 #[derive(Clone, Copy, ValueEnum)]
 pub enum Topic {
+    /// Recipes and example paintings by style and technique
+    Examples,
     /// Brush state, stroke grammar, repeat blocks and limits
     Strokes,
     /// Complete TOML example, brush and medium parameters
@@ -50,14 +62,16 @@ pub enum Topic {
 }
 
 pub fn guide(topic: Option<Topic>) {
+    const EXAMPLES: &str = include_str!("../docs/examples.md");
     const MATERIALS: &str = include_str!("../docs/materials.md");
     const STROKES: &str = include_str!("../docs/strokes.md");
     const CONFIG: &str = include_str!("../docs/config.md");
     match topic {
+        Some(Topic::Examples) => print!("{EXAMPLES}"),
         Some(Topic::Materials) => print!("{MATERIALS}"),
         Some(Topic::Strokes) => print!("{STROKES}"),
         Some(Topic::Config) => print!("{CONFIG}"),
-        None => print!("{MATERIALS}\n{STROKES}\n{CONFIG}"),
+        None => print!("{MATERIALS}\n{EXAMPLES}\n{STROKES}\n{CONFIG}"),
     }
 }
 
@@ -83,13 +97,7 @@ pub fn init(dir: &Path) -> Result<()> {
 
     fs::create_dir_all(dir).with_context(|| dir.display().to_string())?;
     create(&config, include_str!("../examples/fields/oils.toml"))?;
-    create(
-        &script,
-        concat!(
-            "nighthawk 1.1\n",
-            include_str!("../examples/fields/deep.nh")
-        ),
-    )?;
+    create(&script, include_str!("../examples/fields/sea-mist.nh"))?;
     println!(
         "From {} run\n  nighthawk check study.nh\n  nighthawk render study.nh -o colour.png --lit preview.png",
         dir.display()
@@ -114,8 +122,8 @@ pub fn skill(install: bool) -> Result<()> {
 pub fn inspect(c: &Config) {
     let canvas = &c.canvas;
     println!(
-        "Canvas {} × {}   ground {}   grain {}   wrap {}",
-        canvas.width, canvas.height, canvas.ground, canvas.grain, canvas.wrap
+        "Canvas {} × {}   ground {}   grain {}   tooth_scale {}   wrap {}",
+        canvas.width, canvas.height, canvas.ground, canvas.grain, canvas.tooth_scale, canvas.wrap
     );
     let m = &c.medium;
     println!(
@@ -134,7 +142,15 @@ pub fn inspect(c: &Config) {
             b.wobble,
             b.softness
         );
+        let tip = format!("{:?}", b.footprint).to_lowercase();
+        println!(
+            "  footprint {tip}   leading {}   trailing {}   gaps {}   linear {}",
+            b.leading, b.trailing, b.gaps, b.linear
+        );
     }
+    println!(
+        "In 1.2 scripts, linear coverage is automatic through 1px and eases into brush spread by 3px."
+    );
     for (channel, values) in &c.material {
         println!("material {channel}   {values:?}");
     }
@@ -176,7 +192,7 @@ pub fn example(c: &Config) -> String {
     let span = (w * 0.4).min(360.);
     let bend = (h * 0.14).min(90.);
     format!(
-        "nighthawk 1.1\nseed 42\nbrush {brush}\nload {pigment} 1\nstroke {:.2} {:.2} 0.3 -> {x:.2} {:.2} 1 20 -> {:.2} {:.2} 0.2\n",
+        "nighthawk 1.2\nseed 42\nbrush {brush}\nload {pigment} 1\nstroke {:.2} {:.2} 0.3 -> {x:.2} {:.2} 1 20 -> {:.2} {:.2} 0.2\n",
         x - span,
         y + bend,
         y - bend,

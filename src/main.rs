@@ -71,6 +71,9 @@ enum Command {
     Render(Box<Render>),
     /// Trace which strokes touched X Y on the original canvas, before export masking
     Who {
+        /// Inspect just one named section
+        #[arg(long)]
+        section: Option<String>,
         /// Path to a .nh script or - for stdin
         input: PathBuf,
         x: u32,
@@ -89,6 +92,9 @@ enum Command {
 
 #[derive(clap::Args)]
 struct Render {
+    /// Paint one named section on the configured ground
+    #[arg(long)]
+    section: Option<String>,
     /// Path to a .nh script or - for stdin
     input: PathBuf,
     /// Unlit material colour PNG
@@ -115,29 +121,52 @@ struct Render {
     /// Stop after this source line (inclusive, first traversal). Validates the whole file
     #[arg(long, value_parser=clap::value_parser!(usize))]
     until: Option<usize>,
+    /// Repaint on .nh file changes, keeping a checkpoint in memory. Ctrl-C stops
+    #[arg(long)]
+    watch: bool,
+    /// With --watch, reuse paint through this source line when unchanged
+    #[arg(long, requires="watch", value_parser=clap::value_parser!(u32).range(1..))]
+    checkpoint: Option<u32>,
     /// Export a rectangle in scaled pixels before --size
     #[arg(long, value_names=["X","Y","WIDTH","HEIGHT"], num_args=4)]
     crop: Vec<u32>,
 }
 
 impl Render {
-    fn run(&self, mut c: Config) -> Result<()> {
+    fn run(&self, c: Config) -> Result<()> {
+        if self.material.is_some() {
+            self.render::<{ config::CHANNELS }>(c)
+        } else {
+            self.render::<0>(c)
+        }
+    }
+
+    fn prepare(&self, mut p: Program, c: &Config) -> Result<Program> {
+        if let Some(name) = &self.section {
+            p.select(name)?;
+        }
+        if let Some(limit) = self.until {
+            ensure!(limit > 0, "line numbers start at 1");
+            p.ops.truncate(p.through_line(limit));
+        }
+
+        if self.scale != 1. {
+            p.check_layer_size(c.canvas.width, c.canvas.height)?;
+            p.scale(self.scale);
+        }
+        Ok(p)
+    }
+
+    fn render<const N: usize>(&self, original: Config) -> Result<()> {
         ensure!(
             (0.25..=4.).contains(&self.scale),
             "scale must be in 0.25..4"
         );
-        let mut p = read(&c, &self.input)?;
-        if let Some(limit) = self.until {
-            ensure!(limit > 0, "line numbers start at 1");
-            if let Some(end) = p
-                .ops
-                .iter()
-                .position(|(loc, _)| loc.call.unwrap_or(loc.line) > limit)
-            {
-                p.ops.truncate(end);
-            }
-        }
-
+        ensure!(
+            !self.watch || self.input != Path::new("-"),
+            "--watch needs a .nh file"
+        );
+        let mut c = original.clone();
         let mut mask = self
             .mask
             .as_deref()
@@ -149,7 +178,6 @@ impl Render {
             c.canvas.height = scaled(c.canvas.height);
             config::dimensions(c.canvas.width, c.canvas.height)?;
             c.medium.drying_distance *= self.scale;
-            p.scale(self.scale);
             mask = mask.map(|m| {
                 image::imageops::resize(
                     &m,
@@ -180,6 +208,9 @@ impl Render {
             }
         }
         let mut paths = std::collections::HashSet::new();
+        if self.watch {
+            paths.insert(self.input.canonicalize()?.to_string_lossy().to_lowercase());
+        }
         for path in self
             .mask
             .iter()
@@ -204,21 +235,57 @@ impl Render {
                 path.display()
             );
         }
-        if maps.is_empty() {
-            self.paint::<0>(&c, &p, mask.as_ref(), &maps)
-        } else {
-            self.paint::<{ config::CHANNELS }>(&c, &p, mask.as_ref(), &maps)
+        if !self.watch {
+            let p = self.prepare(read(&original, &self.input)?, &c)?;
+            let canvas = Painting::<N>::render(&c, &p, self.scale, None);
+            return self.export(canvas, mask.as_ref(), &maps);
+        }
+        let mut cache = paint::Checkpoint::<N>::default();
+        let mut previous = None;
+        ensure!(self.input.is_file(), "--watch needs a regular .nh file");
+        let mut read_error = false;
+        eprintln!(
+            "Watching {} (restart for TOML or mask changes)",
+            self.input.display()
+        );
+        loop {
+            match fs::read_to_string(&self.input) {
+                Ok(source) => {
+                    read_error = false;
+                    if previous.as_ref() != Some(&source) {
+                        let start = std::time::Instant::now();
+                        match Program::parse(&original, &source).and_then(|p| self.prepare(p, &c)) {
+                            Ok(p) => {
+                                let (canvas, reused) =
+                                    cache.render(&c, &p, self.scale, self.checkpoint);
+                                self.export(canvas, mask.as_ref(), &maps)?;
+                                eprintln!(
+                                    "Reused {reused} marks in {:.3}s",
+                                    start.elapsed().as_secs_f32()
+                                );
+                            }
+                            Err(err) => eprintln!("{err:#}"),
+                        }
+                        previous = Some(source);
+                    }
+                }
+                Err(error) => {
+                    if !read_error {
+                        eprintln!("{}: {error}", self.input.display());
+                    }
+                    read_error = true;
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(180));
         }
     }
 
-    fn paint<const N: usize>(
+    fn export<const N: usize>(
         &self,
-        c: &Config,
-        p: &Program,
+        canvas: Painting<N>,
         mask: Option<&image::GrayImage>,
         maps: &[PathBuf],
     ) -> Result<()> {
-        let canvas = Painting::<N>::render(c, p, self.scale, None);
         save(canvas.albedo(), &self.output, self.size, mask, &self.crop)?;
         if let Some(path) = &self.height {
             save(canvas.relief(), path, self.size, mask, &self.crop)?;
@@ -346,23 +413,36 @@ fn main() -> Result<()> {
         }
         Command::Check { input } => {
             let p = read(&config()?, &input)?;
+            for (_, op) in &p.ops {
+                if let script::Op::Layer(name, _) = op {
+                    println!("layer {name}");
+                }
+            }
+            for name in p.sections.keys() {
+                println!("section {name}");
+            }
             println!(
                 "OK · {} strokes · seed {}",
-                p.ops
-                    .iter()
-                    .filter(|(_, o)| matches!(o, script::Op::Stroke(_)))
-                    .count(),
+                p.ops.iter().filter(|(_, o)| o.mark()).count(),
                 p.seed
             );
         }
         Command::Render(args) => args.run(config()?)?,
-        Command::Who { input, x, y } => {
+        Command::Who {
+            input,
+            x,
+            y,
+            section,
+        } => {
             let c = config()?;
             ensure!(
                 x < c.canvas.width && y < c.canvas.height,
                 "point outside canvas"
             );
-            let p = read(&c, &input)?;
+            let mut p = read(&c, &input)?;
+            if let Some(name) = section {
+                p.select(&name)?;
+            }
             let index = (y * c.canvas.width + x) as usize;
             let painting = Painting::<0>::render(&c, &p, 1., Some(index));
             if painting.history.is_empty() {

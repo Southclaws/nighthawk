@@ -1,13 +1,17 @@
+mod composite;
+pub mod soften;
+
 use crate::{
-    brush::{Hair, Tool},
+    brush::{Hair, Tool, patch},
     clip::Clip,
     config::{Config, Medium, rgb},
     script::{Ink, Location, Op, Program},
 };
-use glam::{Vec2, Vec3};
+use glam::{Affine2, Vec2, Vec3};
 use image::{GrayImage, Luma, Rgb, RgbImage};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
+use std::{collections::HashMap, sync::Arc};
 
 // Compile away the extra channels for colour-only renders.
 #[derive(Clone, Copy)]
@@ -43,18 +47,132 @@ pub fn mix<const N: usize>(a: &mut Pigment<N>, b: &Pigment<N>, t: f32) {
 }
 
 #[derive(Clone, Copy)]
+pub struct Deposition {
+    pub glaze: Option<f32>,
+    pub opacity: f32,
+    pub opacity_end: f32,
+    pub area: f32,
+    pub contact: f32,
+    pub contact_end: f32,
+    pub across: Vec2,
+    pub volume: f32,
+    pub pickup: Option<f32>,
+    contrast: f32,
+}
+
+impl Default for Deposition {
+    fn default() -> Self {
+        Self {
+            glaze: None,
+            opacity: 1.,
+            opacity_end: 1.,
+            area: 1.,
+            contact: 1.,
+            contact_end: 1.,
+            across: Vec2::ONE,
+            volume: 1.,
+            pickup: None,
+            contrast: 0.,
+        }
+    }
+}
+
+impl Deposition {
+    fn set_contact(&mut self, contact: f32, end: f32, grain: f32) {
+        self.contact = contact;
+        self.contact_end = end;
+        self.contrast = 6. * grain;
+    }
+
+    pub fn needs_coverage(self) -> bool {
+        self.glaze.is_some()
+            || self.opacity < 1.
+            || self.opacity_end < 1.
+            || self.contact < 1.
+            || self.contact_end < 1.
+            || self.across != Vec2::ONE
+    }
+
+    // In canvas coordinates, the positive perpendicular points to the
+    // painter's right. The centre of the strip gets the mean of both edges.
+    pub fn at_width(mut self, offset: f32, radius: f32) -> Self {
+        let t = (0.5 + 0.5 * offset / radius).clamp(0., 1.);
+        self.contact *= self.across.x + (self.across.y - self.across.x) * t;
+        self
+    }
+
+    // A light touch catches only high fibres. Firmer tufts reach farther
+    // into the valleys, but even a dense brush can leave the paper showing.
+    fn catch(self, surface: f32, pressure: f32) -> f32 {
+        let c = self.contact;
+        if c == 1. {
+            return 1.;
+        }
+        let push = 0.28 * (pressure.clamp(0., 1.) - 0.75);
+        let depth = (0.5 - surface - push).clamp(0., 1.);
+        (c + self.contrast * (c - depth)).clamp(0., 1.)
+    }
+}
+
+// Fine fibres, small knots and broad patches in design pixels. On a tile,
+// crossfade neighbouring copies of the field near the right and bottom edges.
+fn surface(seed: u32, p: Vec2, size: Vec2, wrap: bool) -> f32 {
+    let sample = |q: Vec2| {
+        0.60 * patch(seed, q / 1.12)
+            + 0.36 * patch(seed ^ 0xb01d, q / 3.1)
+            + 0.30 * patch(seed ^ 0x529f, q / 9.7)
+            + 0.20 * patch(seed ^ 0xda41, q / 32.)
+    };
+    if !wrap {
+        return sample(p);
+    }
+
+    let t = ((p - size) / size.min(Vec2::splat(64.)) + 1.).max(Vec2::ZERO);
+    let t = t * t * (3. - 2. * t);
+    let row = |q: Vec2| {
+        let a = sample(q);
+        if t.x == 0. {
+            return a;
+        }
+        a + t.x * (sample(q - Vec2::X * size.x) - a)
+    };
+    let a = row(p);
+    if t.y == 0. {
+        return a;
+    }
+    a + t.y * (row(p - Vec2::Y * size.y) - a)
+}
+
+#[derive(Clone, Copy)]
+pub struct DrySample<const N: usize> {
+    color: Vec3,
+    alpha: f32,
+    channels: [f32; N],
+}
+
+impl<const N: usize> DrySample<N> {
+    pub fn gather(&mut self, other: Self, amount: f32) {
+        self.color = self.color.lerp(other.color, amount);
+        self.alpha += (other.alpha - self.alpha) * amount;
+        blend(&mut self.channels, &other.channels, amount);
+    }
+}
+
+#[derive(Clone, Copy)]
 pub(crate) struct Pixel<const N: usize> {
     base_channels: [f32; N],
     stamp: u32,
     laid: f32,
     dried: u32,
     base: Vec3,
+    base_alpha: f32,
     film: Pigment<N>,
     coverage: f32,
     wet: f32,
     height: f32,
     bound_height: f32,
     tooth: f32,
+    surface: f32,
 }
 
 impl<const N: usize> Pixel<N> {
@@ -73,6 +191,18 @@ impl<const N: usize> Pixel<N> {
         self.dried = drying.len() as u32;
     }
 
+    fn alpha(&self) -> f32 {
+        self.base_alpha + (1. - self.base_alpha) * self.coverage
+    }
+
+    pub fn mark_feather(&mut self, amount: f32) -> bool {
+        if amount <= self.laid {
+            return false;
+        }
+        self.laid = amount;
+        true
+    }
+
     fn color(&self) -> Vec3 {
         self.base.lerp(
             Vec3::from_array(mixbox::latent_to_float_rgb(&self.film.latent)),
@@ -89,6 +219,7 @@ impl<const N: usize> Pixel<N> {
         let remaining = self.coverage * (1. - fraction);
         if remaining < 1. {
             let amount = (self.coverage - remaining) / (1. - remaining);
+            self.base_alpha += (1. - self.base_alpha) * amount;
             blend(&mut self.base_channels, &self.film.channels, amount);
             self.base = self.base.lerp(
                 Vec3::from_array(mixbox::latent_to_float_rgb(&self.film.latent)),
@@ -112,8 +243,46 @@ impl<const N: usize> Pixel<N> {
         add
     }
 
+    // A cap belongs to the whole stroke. Convert its coverage increment to
+    // the opacity needed over the paint already left by earlier bristles.
+    fn capped_opacity(&mut self, target: f32, weight: f32) -> f32 {
+        let previous = self.laid;
+        if previous >= target {
+            return 0.;
+        }
+        self.cover(target, weight) / (1. - previous)
+    }
+
     pub fn mark_soft(&mut self, contact: f32, weight: f32) -> bool {
         self.cover((contact * 1.5).clamp(0., 1.), weight) > 0.
+    }
+
+    // Drag the visible dry colour without levelling the relief or creating a wet film.
+    pub fn drag(
+        &mut self,
+        carried: Option<DrySample<N>>,
+        pickup: f32,
+        grain: f32,
+        weight: f32,
+    ) -> (DrySample<N>, bool) {
+        self.dry(1.);
+        let sample = DrySample {
+            color: self.base,
+            alpha: self.base_alpha,
+            channels: self.base_channels,
+        };
+        let Some(source) = carried else {
+            return (sample, false);
+        };
+        let preserve = grain * (0.5 - self.surface).clamp(0., 1.);
+        let amount = self.capped_opacity(pickup * (1. - preserve), weight);
+        if amount <= 0. {
+            return (sample, false);
+        }
+        self.base = self.base.lerp(source.color, amount);
+        self.base_alpha += (source.alpha - self.base_alpha) * amount;
+        blend(&mut self.base_channels, &source.channels, amount);
+        (sample, true)
     }
 
     pub fn deposit(
@@ -123,23 +292,22 @@ impl<const N: usize> Pixel<N> {
         contact: f32,
         weight: f32,
         mobility: f32,
-        glaze: Option<f32>,
+        settings: Deposition,
     ) -> bool {
-        let Some(strength) = glaze else {
-            return self.touch(hair, m, contact, weight, mobility);
+        let Some(strength) = settings.glaze else {
+            return self.touch(hair, m, contact, weight, mobility, settings);
         };
         if hair.load <= 0. {
             return false;
         }
-        let previous = self.laid;
-        let add = self.cover(strength * (contact * 1.4).clamp(0., 1.), weight);
-        if add <= 0. {
+        let limit = settings.opacity * settings.catch(self.surface, contact);
+        let opacity = self.capped_opacity(limit * strength * (contact * 1.4).clamp(0., 1.), weight);
+        if opacity <= 0. {
             return false;
         }
         if self.wet == 0. && self.coverage > 0. {
             self.dry(1.);
         }
-        let opacity = add / (1. - previous);
         let retained = self.coverage * (1. - opacity);
         mix(&mut self.film, &hair.color, opacity / (opacity + retained));
         self.coverage += (1. - self.coverage) * opacity;
@@ -210,7 +378,13 @@ impl<const N: usize> Pixel<N> {
         contact: f32,
         weight: f32,
         mobility: f32,
+        settings: Deposition,
     ) -> bool {
+        let catch = settings.catch(self.surface, contact);
+        if catch == 0. {
+            return false;
+        }
+
         // A drying brush catches on earlier ridges and skips the hollows.
         let fullness = hair.load * mobility;
         let ridge = self.height / (1. + self.height);
@@ -225,9 +399,10 @@ impl<const N: usize> Pixel<N> {
 
         let deposit = (hair.load * 1.55).min(1.) * flow * mobility;
         let saturation = (deposit * (1. + 0.85 * body)).min(1.);
-        let pickup = self.wet
+        let pickup = catch
+            * self.wet
             * self.coverage
-            * m.pickup
+            * settings.pickup.unwrap_or(m.pickup)
             * flow
             * (1. - 0.7 * m.viscosity)
             * (0.42 - 0.36 * hair.load);
@@ -241,24 +416,38 @@ impl<const N: usize> Pixel<N> {
             return false;
         }
 
+        // Optical strength can change without thinning the relief or
+        // altering how fast the brush runs out of paint.
+        let mut opacity = saturation * (0.62 + 0.38 * m.thickness);
+        if settings.needs_coverage() {
+            opacity = self.capped_opacity(settings.opacity * catch, opacity);
+        }
+
         // Dry paint stays underneath. Wet paint resists being covered and mixes.
         if self.wet == 0. && self.coverage > 0. {
             self.dry(1.);
         }
-        let opacity = saturation * (0.62 + 0.38 * m.thickness);
-        let retained = self.coverage * (1. - opacity * (1. - 0.85 * self.wet));
-        mix(&mut self.film, &incoming, opacity / (opacity + retained));
-        self.coverage += (1. - self.coverage) * opacity;
-        self.wet += (m.wetness * mobility - self.wet) * opacity;
+        if opacity > 0. {
+            let retained = self.coverage * (1. - opacity * (1. - 0.85 * self.wet));
+            mix(&mut self.film, &incoming, opacity / (opacity + retained));
+            self.coverage += (1. - self.coverage) * opacity;
+            self.wet += (m.wetness * mobility - self.wet) * opacity;
+        }
         // Viscous paint piles up at the loaded tufts. Thin washes level out.
         let peak = (contact - 0.5).max(0.);
-        self.height += deposit * m.thickness * (0.17 + 0.38 * m.viscosity * peak);
+        self.height += settings.volume
+            * settings.area
+            * catch
+            * deposit
+            * m.thickness
+            * (0.17 + 0.38 * m.viscosity * peak);
         true
     }
 }
 
+#[derive(Clone)]
 pub struct Painting<const N: usize> {
-    clip: Option<Clip>,
+    clips: Vec<Option<Clip>>,
     stamp: u32,
     track_coverage: bool,
     drying: Vec<f32>,
@@ -272,21 +461,41 @@ pub struct Painting<const N: usize> {
     wrap: bool,
 }
 
-impl<const N: usize> Painting<N> {
-    pub fn render(c: &Config, program: &Program, scale: f32, probe: Option<usize>) -> Self {
+#[derive(Clone)]
+struct Replay<const N: usize> {
+    canvas: Painting<N>,
+    rng: ChaCha8Rng,
+    tool: Option<Tool<N>>,
+    layers: HashMap<String, Arc<Vec<composite::Sample<N>>>>,
+    parent: Option<(Painting<N>, String, f32)>,
+}
+
+impl<const N: usize> Replay<N> {
+    fn new(c: &Config, program: &Program, scale: f32, probe: Option<usize>) -> Self {
         let mut rng = ChaCha8Rng::seed_from_u64(program.seed);
         let width = c.canvas.width;
         let height = c.canvas.height;
         let base = Vec3::from_array(rgb(&c.canvas.ground).unwrap().map(|v| v as f32 / 255.));
         let ground = c.channels("ground");
+        let textured = program.textured();
+        let spacing = scale * c.canvas.tooth_scale;
+        let size = Vec2::new(width as f32, height as f32) / spacing;
+        let seed = (program.seed ^ (program.seed >> 32)) as u32;
         let pixels = (0..width * height)
             .map(|i| {
                 let (x, y) = (i % width, i / width);
+                let surface = if textured {
+                    let p = Vec2::new(x as f32, y as f32) / spacing;
+                    0.74 * surface(seed, p, size, c.canvas.wrap)
+                } else {
+                    0.
+                };
                 let (x, y) = ((x as f32 / scale) as u32, (y as f32 / scale) as u32);
                 let weave = if (x % 4 < 2) ^ (y % 4 < 2) { 0.26 } else { 0. };
                 let tooth = c.canvas.grain * (weave + rng.random::<f32>() * 0.88);
                 Pixel {
                     base,
+                    base_alpha: 1.,
                     film: Pigment::empty(),
                     base_channels: std::array::from_fn(|i| ground[i]),
                     stamp: 0,
@@ -297,15 +506,16 @@ impl<const N: usize> Painting<N> {
                     height: 0.,
                     bound_height: 0.,
                     tooth,
+                    surface,
                 }
             })
             .collect();
-        let mut canvas = Self {
+        let canvas = Painting {
             width,
             height,
             pixels,
             wrap: c.canvas.wrap,
-            clip: None,
+            clips: vec![None],
             stamp: 0,
             track_coverage: false,
             drying: vec![],
@@ -314,22 +524,101 @@ impl<const N: usize> Painting<N> {
             hit: false,
             history: vec![],
         };
-        let mut tool: Option<Tool<N>> = None;
-        for (line, op) in &program.ops {
+        Self {
+            canvas,
+            rng,
+            tool: None,
+            layers: HashMap::new(),
+            parent: None,
+        }
+    }
+
+    fn close_layer(&mut self) {
+        let Some((mut canvas, name, opacity)) = self.parent.take() else {
+            return;
+        };
+        canvas.stamp = self.canvas.stamp;
+        if opacity > 0. {
+            canvas.history.append(&mut self.canvas.history);
+        }
+        let layer = std::mem::replace(&mut self.canvas, canvas).flatten();
+        self.canvas.hit = false;
+        self.canvas.stamp_layer(&layer, Affine2::IDENTITY, opacity);
+
+        self.layers.insert(name, Arc::new(layer));
+    }
+
+    fn play(&mut self, c: &Config, program: &Program, scale: f32, range: std::ops::Range<usize>) {
+        let (width, height) = (c.canvas.width, c.canvas.height);
+        for (line, op) in &program.ops[range] {
+            let canvas = &mut self.canvas;
+            let tool = &mut self.tool;
+            if op.mark() {
+                canvas.stamp += 1;
+                canvas.hit = false;
+            }
             match op {
-                Op::Brush(b, seed) => {
+                Op::Layer(name, opacity) => {
+                    let clear = canvas.transparent();
+                    self.parent = Some((std::mem::replace(canvas, clear), name.clone(), *opacity));
+                }
+                Op::EndLayer => {
+                    self.close_layer();
+                    continue;
+                }
+                Op::Stamp(name, inverse, opacity) => {
+                    canvas.stamp_layer(&self.layers[name], *inverse, *opacity)
+                }
+                Op::Fill(ink, gradient, opacity) => canvas.fill(ink, gradient, *opacity),
+                Op::Brush {
+                    brush,
+                    seed,
+                    linear_weight,
+                } => {
                     let mut local = seed.map(ChaCha8Rng::seed_from_u64);
-                    tool = Some(Tool::new(*b, local.as_mut().unwrap_or(&mut rng), scale));
+                    *tool = Some(Tool::new(
+                        *brush,
+                        *linear_weight,
+                        local.as_mut().unwrap_or(&mut self.rng),
+                        scale,
+                    ));
                 }
                 Op::Load(color, amount) => tool.as_mut().unwrap().load(color, *amount),
                 Op::Mix(color, amount) => tool.as_mut().unwrap().mix(color, *amount),
                 Op::Fade(color, distance) => tool.as_mut().unwrap().fade(color, *distance),
                 Op::Smudge => tool.as_mut().unwrap().smudge(),
-                Op::Glaze(n) => tool.as_mut().unwrap().glaze(*n),
-                Op::Soften(n) => tool.as_mut().unwrap().soften(*n),
+                Op::Glaze(n) => tool.as_mut().unwrap().deposition.glaze = Some(*n),
+                Op::Opacity(start, end) => {
+                    let layer = &mut tool.as_mut().unwrap().deposition;
+                    layer.opacity = *start;
+                    layer.opacity_end = *end;
+                }
+                Op::Volume(n) => tool.as_mut().unwrap().deposition.volume = *n,
+                Op::Pickup(n) => tool.as_mut().unwrap().deposition.pickup = Some(*n),
+                Op::Contact(n, end) => {
+                    tool.as_mut()
+                        .unwrap()
+                        .deposition
+                        .set_contact(*n, *end, c.canvas.grain)
+                }
+                Op::Across(edges) => {
+                    let settings = &mut tool.as_mut().unwrap().deposition;
+                    settings.across = *edges;
+                    settings.contrast = 6. * c.canvas.grain;
+                }
+                Op::Soften(n, options) => tool.as_mut().unwrap().soften(*n, *options),
+                Op::Blend {
+                    pickup,
+                    distance,
+                    grain,
+                } => tool.as_mut().unwrap().blend(*pickup, *distance, *grain),
                 Op::Rewet(amount) => tool.as_mut().unwrap().rewet(*amount),
+                Op::PushClip => canvas.clips.push(None),
+                Op::PopClip => {
+                    canvas.clips.pop();
+                }
                 Op::Clip(points, ragged) => {
-                    canvas.clip = Clip::new(
+                    *canvas.clips.last_mut().unwrap() = Clip::new(
                         points,
                         *ragged,
                         glam::IVec2::new(width as i32, height as i32),
@@ -339,22 +628,32 @@ impl<const N: usize> Painting<N> {
                     );
                 }
                 Op::Stroke(stroke) => {
-                    canvas.stamp += 1;
-                    canvas.hit = false;
                     let brush = tool.as_mut().unwrap();
                     canvas.track_coverage = brush.needs_coverage();
-                    brush.stroke(&mut canvas, &c.medium, stroke);
-                    if canvas.hit {
-                        canvas.history.push((*line, canvas.stamp as usize));
-                    }
+                    brush.stroke(canvas, &c.medium, stroke);
                 }
                 Op::Dry(n) => canvas.drying.push(*n),
             }
+            if op.mark() && canvas.hit {
+                canvas.history.push((*line, canvas.stamp as usize));
+            }
         }
-        for px in &mut canvas.pixels {
-            px.catch_up(&canvas.drying);
+    }
+
+    fn finish(mut self) -> Painting<N> {
+        self.close_layer();
+        for px in &mut self.canvas.pixels {
+            px.catch_up(&self.canvas.drying);
         }
-        canvas
+        self.canvas
+    }
+}
+
+impl<const N: usize> Painting<N> {
+    pub fn render(c: &Config, program: &Program, scale: f32, probe: Option<usize>) -> Self {
+        let mut replay = Replay::new(c, program, scale, probe);
+        replay.play(c, program, scale, 0..program.ops.len());
+        replay.finish()
     }
 
     pub fn begin_soften(&mut self) {
@@ -374,7 +673,7 @@ impl<const N: usize> Painting<N> {
             .map(|&i| {
                 let px = &mut self.pixels[i];
                 px.dry(1.);
-                (px.base, px.base_channels)
+                (px.base, px.base_channels, px.base_alpha)
             })
             .collect();
         let mut pass = Vec::with_capacity(touched.len());
@@ -385,6 +684,7 @@ impl<const N: usize> Painting<N> {
                     let y = (i as u32 / self.width) as i32;
                     let center = &self.pixels[i];
                     let mut color = center.base * 2.;
+                    let mut alpha = center.base_alpha * 2.;
                     let mut channels = center.base_channels.map(|v| v * 2.);
                     for offset in [-step, step] {
                         let (mut u, mut v) = if horizontal {
@@ -404,14 +704,16 @@ impl<const N: usize> Painting<N> {
                             }
                         }
                         color += sample.base;
+                        alpha += sample.base_alpha;
                         for (c, v) in channels.iter_mut().zip(sample.base_channels) {
                             *c += v;
                         }
                     }
-                    pass.push((color * 0.25, channels.map(|v| v * 0.25)));
+                    pass.push((color * 0.25, channels.map(|v| v * 0.25), alpha * 0.25));
                 }
-                for (&i, (color, channels)) in touched.iter().zip(pass.drain(..)) {
+                for (&i, (color, channels, alpha)) in touched.iter().zip(pass.drain(..)) {
                     self.pixels[i].base = color;
+                    self.pixels[i].base_alpha = alpha;
                     self.pixels[i].base_channels = channels;
                 }
             }
@@ -420,25 +722,35 @@ impl<const N: usize> Painting<N> {
             }
             step /= 2;
         }
-        for (&i, (color, mut channels)) in touched.iter().zip(original) {
+        for (&i, (color, mut channels, alpha)) in touched.iter().zip(original) {
             let px = &mut self.pixels[i];
             let amount = px.laid * strength;
             px.base = color.lerp(px.base, amount);
+            px.base_alpha = alpha + (px.base_alpha - alpha) * amount;
             blend(&mut channels, &px.base_channels, amount);
             px.base_channels = channels;
         }
     }
 
+    fn mask(&self, x: i32, y: i32) -> f32 {
+        self.clips
+            .iter()
+            .flatten()
+            .map(|clip| clip.weight(x, y))
+            .product()
+    }
+
     pub fn contact(
         &mut self,
         pos: Vec2,
-        mut apply: impl FnMut(&mut Pixel<N>, f32) -> bool,
+        mut apply: impl FnMut(&mut Pixel<N>, f32, Vec2) -> bool,
     ) -> bool {
         let mut touched = false;
         let x = pos.x.floor() as i32;
         let y = pos.y.floor() as i32;
         let f = pos - pos.floor();
         for (mut j, wy) in [(y, 1. - f.y), (y + 1, f.y)] {
+            let sample_y = j as f32;
             if self.wrap {
                 j = j.rem_euclid(self.height as i32);
             }
@@ -446,6 +758,7 @@ impl<const N: usize> Painting<N> {
                 continue;
             }
             for (mut i, wx) in [(x, 1. - f.x), (x + 1, f.x)] {
+                let sample = Vec2::new(i as f32, sample_y);
                 if self.wrap {
                     i = i.rem_euclid(self.width as i32);
                 }
@@ -456,11 +769,11 @@ impl<const N: usize> Painting<N> {
                     continue;
                 }
                 let mut weight = wx * wy;
-                if let Some(mask) = &self.clip {
+                for mask in self.clips.iter().flatten() {
                     weight *= mask.weight(i, j);
-                    if weight <= 0. {
-                        continue;
-                    }
+                }
+                if weight <= 0. {
+                    continue;
                 }
                 let index = (j as u32 * self.width + i as u32) as usize;
                 let px = &mut self.pixels[index];
@@ -470,7 +783,7 @@ impl<const N: usize> Painting<N> {
                     px.laid = 0.;
                 }
                 let fresh = px.laid == 0.;
-                if apply(px, weight) {
+                if apply(px, weight, sample) {
                     if self.probe == Some(index) {
                         self.hit = true;
                     }
@@ -542,5 +855,143 @@ impl<const N: usize> Painting<N> {
             let h = self.pixel(x, y).height;
             Luma([(255. * h / (2. + h)).round() as u8])
         })
+    }
+}
+
+// One in-memory snapshot per watch session. Configuration and scale stay
+// fixed for the session. Compare expanded instructions, including random
+// choices and transformed paths, before reusing any paint.
+#[derive(Default)]
+pub struct Checkpoint<const N: usize> {
+    prefix: Vec<Op>,
+    seed: u64,
+    textured: bool,
+    snapshot: Option<Replay<N>>,
+}
+
+impl<const N: usize> Checkpoint<N> {
+    pub fn render(
+        &mut self,
+        c: &Config,
+        p: &Program,
+        scale: f32,
+        line: Option<u32>,
+    ) -> (Painting<N>, usize) {
+        let end = if let Some(limit) = line {
+            p.through_line(limit as usize)
+        } else {
+            let count = p.ops.iter().filter(|(_, op)| op.mark()).count();
+            let tail = count.div_ceil(4).min(500);
+            p.ops
+                .iter()
+                .enumerate()
+                .rev()
+                .filter(|(_, (_, op))| op.mark())
+                .take(tail)
+                .last()
+                .map_or(0, |(i, _)| i)
+        };
+        let textured = p.textured();
+        let same = self.seed == p.seed
+            && self.textured == textured
+            && (line.is_none() || self.prefix.len() <= end)
+            && self
+                .prefix
+                .iter()
+                .eq(p.ops.iter().take(self.prefix.len()).map(|(_, op)| op));
+        let mut reused = 0;
+        if !same || self.snapshot.is_none() {
+            self.prefix.clear();
+            self.snapshot = None;
+            self.snapshot = Some(Replay::new(c, p, scale, None));
+            self.seed = p.seed;
+            self.textured = textured;
+        } else {
+            reused = self.prefix.iter().filter(|op| op.mark()).count();
+        }
+        let state = self.snapshot.as_mut().unwrap();
+        // Removing a few late marks can move the automatic boundary earlier
+        // without changing a single operation in the existing snapshot.
+        let end = end.max(self.prefix.len());
+        let range = self.prefix.len()..end;
+        state.play(c, p, scale, range.clone());
+        self.prefix
+            .extend(p.ops[range].iter().map(|(_, op)| op.clone()));
+        let mut current = state.clone();
+        current.play(c, p, scale, end..p.ops.len());
+        (current.finish(), reused)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn editing_a_layer_mid_stroke_sequence_matches_a_fresh_painting() {
+        let c = Config::parse(
+            r##"
+[canvas]
+width = 100
+height = 60
+ground = "#eeeeee"
+grain = 0.45
+[medium]
+wetness = 1
+thickness = 1
+pickup = 0.8
+viscosity = 0.3
+[palette]
+blue = "#153283"
+amber = "#ffaa00"
+[material.height]
+blue = 0.1
+amber = 0.9
+[brushes.tip]
+width = 19
+bristles = 47
+capacity = 0.36
+spread = 0.2
+stiffness = 0.8
+"##,
+        )
+        .unwrap();
+        let mut cache = Checkpoint::<1>::default();
+        // Change the tail, then the seed, the loaded colour and the need for
+        // canvas tooth. A checkpoint falls inside the still-wet layer.
+        for (seed, ink, end, contact) in [
+            (9, "blue", 50, 1.),
+            (9, "blue", 88, 1.),
+            (21, "blue", 88, 1.),
+            (21, "amber", 72, 1.),
+            (21, "amber", 72, 0.3),
+        ] {
+            let p = Program::parse(
+                &c,
+                &format!(
+                    "seed {seed}
+layer ridge {{
+clip 0 0 -> 91 0 -> 91 28 -> 0 28
+brush tip
+load {ink} 0.87
+fade amber 64
+line 1 12 -> 38 12
+contact {contact}
+line 38 12 -> {end} 8
+}}
+stamp ridge flip-y about 0 30 opacity 0.75"
+                ),
+            )
+            .unwrap();
+            let (actual, reused) = cache.render(&c, &p, 1., Some(7));
+            if seed == 9 && end == 88 {
+                assert!(reused > 0);
+            }
+            let fresh = Painting::<1>::render(&c, &p, 1., None);
+            assert_eq!(actual.albedo(), fresh.albedo());
+            assert_eq!(actual.relief(), fresh.relief());
+            assert_eq!(actual.lit(), fresh.lit());
+            assert_eq!(actual.channel(0), fresh.channel(0));
+        }
     }
 }
